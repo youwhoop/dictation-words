@@ -1,0 +1,155 @@
+package com.dictation.words;
+
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import android.util.Base64;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.TextRecognizer;
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
+
+import org.json.JSONObject;
+
+import java.util.Locale;
+
+public class MainActivity extends Activity {
+
+    private WebView webView;
+    private TextToSpeech tts;
+    private TextRecognizer recognizer;
+    private volatile boolean ttsReady = false;
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        webView = new WebView(this);
+        setContentView(webView);
+
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+
+        webView.setWebViewClient(new WebViewClient());
+        webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
+        webView.loadUrl("file:///android_asset/index.html");
+
+        recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+
+        tts = new TextToSpeech(this, status -> {
+            ttsReady = (status == TextToSpeech.SUCCESS);
+            if (ttsReady) {
+                tts.setLanguage(Locale.US);
+                js("window.__ttsReady && __ttsReady(true)");
+            } else {
+                Toast.makeText(this, "未找到可用的系统 TTS 引擎", Toast.LENGTH_LONG).show();
+                js("window.__ttsReady && __ttsReady(false)");
+            }
+        });
+
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override public void onStart(String utteranceId) {
+                js("window.__ttsState && __ttsState('start','" + utteranceId + "')");
+            }
+            @Override public void onDone(String utteranceId) {
+                js("window.__ttsState && __ttsState('done','" + utteranceId + "')");
+            }
+            @Override public void onError(String utteranceId) {
+                js("window.__ttsState && __ttsState('error','" + utteranceId + "')");
+            }
+        });
+    }
+
+    private void js(final String script) {
+        runOnUiThread(() -> webView.evaluateJavascript(script, null));
+    }
+
+    class Bridge {
+
+        @JavascriptInterface
+        public boolean isTtsReady() { return ttsReady; }
+
+        @JavascriptInterface
+        public void speak(String text, String utteranceId) {
+            if (!ttsReady) return;
+            tts.speak(text, TextToSpeech.QUEUE_ADD, null, utteranceId);
+        }
+
+        @JavascriptInterface
+        public void stopTts() {
+            if (ttsReady) tts.stop();
+        }
+
+        @JavascriptInterface
+        public void setSpeechRate(float rate) {
+            if (ttsReady) tts.setSpeechRate(rate);
+        }
+
+        @JavascriptInterface
+        public void recognize(String base64) {
+            try {
+                String pure = base64.contains(",") ? base64.substring(base64.indexOf(',') + 1) : base64;
+                byte[] data = Base64.decode(pure, Base64.DEFAULT);
+
+                BitmapFactory.Options bounds = new BitmapFactory.Options();
+                bounds.inJustDecodeBounds = true;
+                BitmapFactory.decodeByteArray(data, 0, data.length, bounds);
+                int sample = 1;
+                int maxDim = Math.max(bounds.outWidth, bounds.outHeight);
+                while (maxDim / (sample * 2) >= 1600) sample *= 2;
+
+                BitmapFactory.Options opts = new BitmapFactory.Options();
+                opts.inSampleSize = sample;
+                Bitmap bmp = BitmapFactory.decodeByteArray(data, 0, data.length, opts);
+                if (bmp == null) {
+                    sendOcr(null, "图片解码失败");
+                    return;
+                }
+                InputImage image = InputImage.fromBitmap(bmp, 0);
+                recognizer.process(image)
+                        .addOnSuccessListener(visionText -> sendOcr(visionText.getText(), null))
+                        .addOnFailureListener(e -> sendOcr(null,
+                                e.getMessage() == null ? "识别失败" : e.getMessage()));
+            } catch (Exception e) {
+                sendOcr(null, "识别异常: " + e.getMessage());
+            }
+        }
+    }
+
+    private void sendOcr(String text, String error) {
+        try {
+            JSONObject o = new JSONObject();
+            if (error != null) o.put("error", error);
+            if (text != null) o.put("text", text);
+            final String json = o.toString();
+            js("window.__ocrResult && __ocrResult(" + JSONObject.quote(json) + ")");
+        } catch (Exception ignored) { }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) webView.goBack();
+        else super.onBackPressed();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (tts != null) { tts.stop(); tts.shutdown(); }
+        if (recognizer != null) recognizer.close();
+        super.onDestroy();
+    }
+}

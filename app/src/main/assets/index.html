@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>单词听写</title>
+<style>
+  :root {
+    --bg: #f7f5f0; --card: #fff; --ink: #2c2a26; --muted: #7a756c;
+    --accent: #4a6fa5; --accent-soft: #e8eff8; --line: #e5e0d8; --ok: #3f8f6b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 16px 14px 40px; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.55; font-size: 15px;
+  }
+  h1 { font-size: 20px; margin: 4px 0 2px; text-align: center; }
+  .sub { color: var(--muted); font-size: 12px; text-align: center; margin-bottom: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.04);
+  }
+  .card h2 { margin: 0 0 10px; font-size: 16px; }
+  .btn {
+    display: block; width: 100%; border: 0; border-radius: 12px; padding: 13px;
+    font-size: 16px; font-weight: 600; margin-bottom: 10px; cursor: pointer;
+  }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.plain { background: var(--accent-soft); color: var(--accent); }
+  .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+  .btn:active { opacity: .85; }
+  textarea {
+    width: 100%; min-height: 180px; border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px; font-size: 15px; font-family: inherit; resize: vertical; background: #fffdf9;
+  }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .opt label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+  .opt select, .opt input[type=range] { width: 100%; }
+  .chk { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; }
+  .count { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .ttsState { font-size: 13px; margin-bottom: 12px; }
+  .ttsState.bad { color: #c0392b; }
+  .ttsState.ok { color: var(--ok); }
+  .hidden { display: none !important; }
+  /* dictation view */
+  #dvProgress { text-align: center; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+  #dvBig { text-align: center; font-size: 44px; font-weight: 700; color: var(--accent); margin: 8px 0; }
+  #dvHint { text-align: center; color: var(--muted); font-size: 15px; min-height: 24px; margin-bottom: 16px; }
+  .ctrls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .ctrls .btn { margin-bottom: 0; padding: 11px 0; font-size: 14px; }
+  .paper {
+    height: 130px; border-bottom: 1px solid #ccc; background: repeating-linear-gradient(
+      #fffdf9, #fffdf9 27px, #efe9df 27px, #efe9df 28px);
+    border-radius: 10px; margin-bottom: 14px;
+  }
+  /* result view */
+  .item { display: flex; align-items: baseline; gap: 8px; padding: 7px 2px; border-bottom: 1px dashed var(--line); }
+  .item .en { font-weight: 600; flex: 1; }
+  .item .zh { color: var(--muted); font-size: 13px; }
+  .item .re { background: none; border: 0; color: var(--accent); font-size: 13px; padding: 2px 6px; }
+  /* loading overlay */
+  #overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 99;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px;
+  }
+  #overlay .box { background: #fff; padding: 22px 30px; border-radius: 14px; text-align: center; }
+  #toast {
+    position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%);
+    background: rgba(40,40,40,.92); color: #fff; padding: 10px 18px; border-radius: 20px;
+    font-size: 14px; z-index: 100; display: none; max-width: 80%; text-align: center;
+  }
+  #preview { max-width: 100%; max-height: 140px; border-radius: 8px; display: none; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<!-- ========== 设置页 ========== -->
+<div id="setupView">
+  <h1>单词听写</h1>
+  <div class="sub">拍照识别手写单词 · 实时语音朗读</div>
+
+  <div class="card">
+    <h2>① 导入单词</h2>
+    <div id="ttsState" class="ttsState">正在初始化语音引擎…</div>
+    <button class="btn plain" onclick="document.getElementById('camInput').click()">拍照识别手写单词</button>
+    <button class="btn ghost" onclick="document.getElementById('galInput').click()">从相册选择图片识别</button>
+    <img id="preview" alt="">
+    <input type="file" id="camInput" accept="image/*" capture="environment" class="hidden">
+    <input type="file" id="galInput" accept="image/*" class="hidden">
+    <p style="font-size:13px;color:var(--muted);margin:8px 0 10px">或直接在下面编辑词表（每行一个：单词 中文，中文可省略）</p>
+    <textarea id="wordList" spellcheck="false" placeholder="humorous 幽默的&#10;person 人&#10;…"></textarea>
+    <div class="count" id="wordCount">已载入 0 个单词</div>
+  </div>
+
+  <div class="card">
+    <h2>② 听写设置</h2>
+    <div class="opts">
+      <div class="opt">
+        <label>每个单词朗读次数</label>
+        <select id="optRepeat"><option>1</option><option selected>2</option><option>3</option></select>
+      </div>
+      <div class="opt">
+        <label>书写间隔（秒）</label>
+        <select id="optGap"><option>3</option><option selected>5</option><option>8</option><option>10</option></select>
+      </div>
+      <div class="opt">
+        <label>朗读语速</label>
+        <input type="range" id="optRate" min="0.5" max="1.5" step="0.1" value="1">
+      </div>
+      <div class="opt">
+        <label>&nbsp;</label>
+        <div class="chk"><input type="checkbox" id="optNumber" checked><span>先报词序编号</span></div>
+        <div class="chk"><input type="checkbox" id="optZh"><span>显示中文提示</span></div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn primary" onclick="startDictation()">开始听写</button>
+</div>
+
+<!-- ========== 听写页 ========== -->
+<div id="dictView" class="hidden">
+  <div id="dvProgress">1 / 10</div>
+  <div id="dvBig">🔊</div>
+  <div id="dvHint"></div>
+  <div class="paper"></div>
+  <div class="ctrls">
+    <button class="btn plain" onclick="prevWord()">上一词</button>
+    <button class="btn plain" onclick="replayWord()">重读</button>
+    <button class="btn plain" onclick="nextWord(true)">下一词</button>
+    <button class="btn ghost" onclick="stopDictation()">停止</button>
+  </div>
+</div>
+
+<!-- ========== 结果页 ========== -->
+<div id="resultView" class="hidden">
+  <h1>听写完成</h1>
+  <div class="sub">点击单词可以重听发音</div>
+  <div class="card" id="resultList"></div>
+  <button class="btn plain" onclick="showView('setupView')">返回编辑词表</button>
+</div>
+
+<div id="overlay" class="hidden">
+  <div class="box" id="overlayText">正在识别手写单词…</div>
+</div>
+<div id="toast"></div>
+
+<script>
+const DEFAULT_WORDS =
+`humorous 幽默的
+person 人
+thought 想法
+harmed 伤害
+active 活跃的
+believe 相信
+secret 秘密
+height 身高
+second 秒
+test 测验
+however 然而
+scared 害怕的
+attack 攻击
+brave 勇敢的
+patient 有耐心的
+thoughtful 体贴的
+plastic 塑料
+cheap 便宜的
+environment 环境
+foreign 外国的
+language 语言
+French 法语
+German 德语
+earthquake 地震
+offer 提供
+programme 计划
+attention 注意
+aware 意识到的
+importance 重要性
+Japanese 日语
+develop 发展
+pizza 比萨`;
+
+const $ = id => document.getElementById(id);
+let words = [];            // [{en, zh}]
+let session = { active:false, idx:0, timer:null, repeat:2, gap:5000, number:true, zh:false };
+let spokenSeen = {};       // id -> true
+
+/* ---------- 视图 ---------- */
+function showView(id) {
+  ['setupView','dictView','resultView'].forEach(v => $(v).classList.toggle('hidden', v !== id));
+}
+
+/* ---------- 通用 ---------- */
+function toast(msg, ms) {
+  const t = $('toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms || 2200);
+}
+function overlay(on, text) {
+  $('overlay').classList.toggle('hidden', !on);
+  if (text) $('overlayText').textContent = text;
+}
+
+/* ---------- 词表解析 ---------- */
+function parseLines() {
+  const out = []; const seen = new Set();
+  $('wordList').value.split(/\r?\n/).forEach(line => {
+    const enArr = line.match(/[A-Za-z][A-Za-z'\u2019-]*/g);
+    if (!enArr) return;
+    const en = enArr[0].replace(/\u2019/g, "'");
+    const key = en.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    const zhArr = line.match(/[\u4e00-\u9fa5]+/g);
+    out.push({ en: en, zh: zhArr ? zhArr.join(' ') : '' });
+  });
+  words = out;
+  $('wordCount').textContent = '已载入 ' + words.length + ' 个单词';
+}
+$('wordList').addEventListener('input', parseLines);
+$('wordList').value = DEFAULT_WORDS;
+parseLines();
+
+/* ---------- TTS 桥接 ---------- */
+window.__ttsReady = ok => {
+  const el = $('ttsState');
+  if (ok) { el.textContent = '✅ 语音引擎已就绪'; el.className = 'ttsState ok'; }
+  else { el.textContent = '⚠️ 未找到系统 TTS 引擎，无法朗读'; el.className = 'ttsState bad'; }
+};
+window.__ttsState = (state, id) => {
+  if (!session.active || state !== 'done') return;
+  if (id === session.idx + ':w' + (session.repeat - 1)) {
+    clearTimeout(session.timer);
+    session.timer = setTimeout(() => advance(), session.gap);
+  }
+};
+
+/* ---------- OCR ---------- */
+function handleFile(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  overlay(true, '正在识别手写单词…');
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.width * scale);
+    c.height = Math.round(img.height * scale);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const p = $('preview'); p.src = c.toDataURL('image/jpeg', 0.85); p.style.display = 'block';
+    AndroidBridge.recognize(c.toDataURL('image/jpeg', 0.9));
+    URL.revokeObjectURL(img.src);
+    input.value = '';
+  };
+  img.onerror = () => { overlay(false); toast('图片读取失败'); };
+  img.src = URL.createObjectURL(f);
+}
+$('camInput').addEventListener('change', () => handleFile($('camInput')));
+$('galInput').addEventListener('change', () => handleFile($('galInput')));
+
+window.__ocrResult = jsonStr => {
+  let r;
+  try { r = JSON.parse(jsonStr); } catch (e) { r = { error: '结果解析失败' }; }
+  overlay(false);
+  if (r.error) { toast('识别失败：' + r.error, 3200); return; }
+  const parsed = parseOcrText(r.text || '');
+  if (!parsed.length) { toast('未识别到英文单词，请重拍或手动输入', 3200); return; }
+  $('wordList').value = parsed.map(w => w.zh ? w.en + ' ' + w.zh : w.en).join('\n');
+  parseLines();
+  toast('识别到 ' + parsed.length + ' 个单词，可手动校对后开始听写', 3200);
+};
+function parseOcrText(text) {
+  const out = []; const seen = new Set();
+  text.split(/\r?\n/).forEach(line => {
+    const enArr = line.match(/[A-Za-z][A-Za-z'\u2019-]*/g);
+    if (!enArr) return;
+    const en = enArr[0].replace(/\u2019/g, "'");
+    const key = en.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    const zhArr = line.match(/[\u4e00-\u9fa5]+/g);
+    out.push({ en: en, zh: zhArr ? zhArr.join(' ') : '' });
+  });
+  return out;
+}
+
+/* ---------- 听写流程 ---------- */
+function startDictation() {
+  parseLines();
+  if (!words.length) { toast('词表为空，请先导入或输入单词'); return; }
+  if (!AndroidBridge.isTtsReady()) { toast('语音引擎未就绪，请稍候或重启应用'); return; }
+  session = {
+    active: true, idx: 0, timer: null,
+    repeat: parseInt($('optRepeat').value, 10),
+    gap: parseInt($('optGap').value, 10) * 1000,
+    number: $('optNumber').checked,
+    zh: $('optZh').checked
+  };
+  AndroidBridge.setSpeechRate(parseFloat($('optRate').value));
+  showView('dictView');
+  speakCurrent();
+}
+function speakCurrent() {
+  const w = words[session.idx];
+  $('dvProgress').textContent = (session.idx + 1) + ' / ' + words.length;
+  $('dvHint').textContent = session.zh && w.zh ? w.zh : '';
+  $('dvBig').textContent = '🔊';
+  clearTimeout(session.timer);
+  AndroidBridge.stopTts();
+  if (session.number) AndroidBridge.speak('Number ' + (session.idx + 1) + '.', session.idx + ':n');
+  for (let r = 0; r < session.repeat; r++) AndroidBridge.speak(w.en, session.idx + ':w' + r);
+}
+function advance() {
+  if (!session.active) return;
+  session.idx++;
+  if (session.idx >= words.length) { finishDictation(); return; }
+  speakCurrent();
+}
+function replayWord() { if (session.active) speakCurrent(); }
+function nextWord(user) {
+  if (!session.active && !user) return;
+  clearTimeout(session.timer);
+  AndroidBridge.stopTts();
+  session.idx++;
+  if (session.idx >= words.length) { finishDictation(); return; }
+  speakCurrent();
+}
+function prevWord() {
+  if (!session.active) return;
+  clearTimeout(session.timer);
+  AndroidBridge.stopTts();
+  if (session.idx > 0) session.idx--;
+  speakCurrent();
+}
+function stopDictation() {
+  session.active = false;
+  clearTimeout(session.timer);
+  AndroidBridge.stopTts();
+  showView('setupView');
+  toast('已停止听写');
+}
+function finishDictation() {
+  session.active = false;
+  AndroidBridge.stopTts();
+  const list = $('resultList');
+  list.innerHTML = '';
+  words.forEach((w, i) => {
+    const d = document.createElement('div');
+    d.className = 'item';
+    const en = document.createElement('span'); en.className = 'en'; en.textContent = w.en;
+    const zh = document.createElement('span'); zh.className = 'zh'; zh.textContent = w.zh;
+    const re = document.createElement('button'); re.className = 're'; re.textContent = '重听';
+    re.onclick = () => AndroidBridge.speak(w.en, 'replay' + i);
+    d.appendChild(en); d.appendChild(zh); d.appendChild(re);
+    list.appendChild(d);
+  });
+  showView('resultView');
+  toast('全部听写完成，共 ' + words.length + ' 个单词');
+}
+</script>
+</body>
+</html>
