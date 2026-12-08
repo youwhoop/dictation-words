@@ -18,3 +18,10 @@ keystore.properties
 # 构建产物
 *.apk
 !app/src/main/assets/**
+
+# 配套工具链：源码入库，二进制与缓存本地生成
+tools/dictation-core
+tools/dictation-ops
+tools/go/dictation-ops/dictation-ops
+tools/rust/dictation-core/target/
+tools/shared/voice-cache/
