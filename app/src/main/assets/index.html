@@ -73,7 +73,7 @@ button{font-family:inherit;cursor:pointer}
 .accRow{display:flex;gap:8px;margin:12px 0 0}
 .accBtn{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 6px;font-size:14px;font-weight:600;color:var(--ink)}
 .accBtn.on{background:var(--blue-l);border-color:var(--blue);color:var(--blue)}
-.mask{position:fixed;inset:0;background:rgba(22,32,48,.55);display:flex;align-items:center;justify-content:center;z-index:200;padding:24px}
+.mask{position:fixed;inset:0;background:rgba(22,32,48,.55);display:flex;align-items:center;justify-content:center;z-index:220;padding:24px}
 .mask.hidden{display:none}
 .maskCard{background:#fff;border-radius:18px;padding:22px 20px 14px;width:100%;max-width:330px;box-shadow:0 16px 48px rgba(0,0,0,.25)}
 .maskCard h3{margin:0 0 4px;font-size:18px}
@@ -129,8 +129,8 @@ button{font-family:inherit;cursor:pointer}
 .subbar .back{font-size:24px;width:30px}
 .subbar h1{font-size:17px;flex:1;text-align:center;margin:0;font-weight:600}
 .subbar .sp{width:40px;text-align:right;font-size:12px}
-#overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99;display:flex;align-items:center;justify-content:center}
-#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(40,40,40,.92);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;z-index:100;display:none;max-width:80%;text-align:center}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:210;display:flex;align-items:center;justify-content:center}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(40,40,40,.92);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;z-index:230;display:none;max-width:80%;text-align:center}
 .count{color:var(--muted);font-size:13px;margin-top:6px}
 textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px;font-family:inherit}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -194,6 +194,105 @@ html[data-theme=dark] .task2.b{background:#1d2b33}
 html[data-theme=dark] .task2.g{background:#202b20}
 html[data-theme=dark] .task2 .grid2 span{color:#e6e2d8;border-bottom-color:rgba(255,255,255,.08)}
 html[data-theme=dark] .task2 .pub{background:rgba(0,0,0,.18);color:#a9a49a}
+/* ===== 相机取景识别 ===== */
+#viewCamera{position:fixed;inset:0;z-index:120;background:#000;display:flex;flex-direction:column}
+#viewCamera.hidden{display:none}
+.camTabs{display:flex;justify-content:center;gap:46px;padding:calc(env(safe-area-inset-top) + 14px) 0 12px;background:#fff;font-size:16px}
+.camTabs div{position:relative;padding-bottom:9px;color:#8b8b8b}
+.camTabs div.on{color:#2f7de0;font-weight:600}
+.camTabs div.on::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:#2f7de0}
+.camStage{flex:1;position:relative;overflow:hidden;background:#20252b}
+.camStage video{width:100%;height:100%;object-fit:cover;display:block}
+.camPh{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:rgba(255,255,255,.6);font-size:13px;text-align:center;padding:24px;line-height:1.7}
+.camPh .ci{font-size:52px;opacity:.7}
+.camGrid{position:absolute;inset:0;pointer-events:none;background:
+ linear-gradient(to right,transparent 33.2%,rgba(255,255,255,.5) 33.33%,rgba(255,255,255,.5) 33.46%,transparent 33.6%,transparent 66.53%,rgba(255,255,255,.5) 66.66%,rgba(255,255,255,.5) 66.79%,transparent 66.93%),
+ linear-gradient(to bottom,transparent 33.2%,rgba(255,255,255,.5) 33.33%,rgba(255,255,255,.5) 33.46%,transparent 33.6%,transparent 66.53%,rgba(255,255,255,.5) 66.66%,rgba(255,255,255,.5) 66.79%,transparent 66.93%)}
+.camTip{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(38,42,48,.74);border-radius:10px;padding:10px 16px;white-space:nowrap}
+.camTip .t1{font-size:13px;color:#fff;margin-bottom:7px;text-align:center}
+.camSort{display:flex;gap:18px;justify-content:center;font-size:12px;color:#e4e6e8}
+.camSort label{display:flex;align-items:center;gap:5px}
+.camSort input{accent-color:#2f7de0;width:14px;height:14px;margin:0}
+.camBar{height:106px;background:#fff;display:flex;align-items:center;justify-content:space-around;padding-bottom:env(safe-area-inset-bottom)}
+.camBar .cb{display:flex;flex-direction:column;align-items:center;gap:5px;color:#7b7b7b;font-size:12px;width:72px}
+.camBar .cb .ci{font-size:26px;line-height:1;color:#555}
+.camShutter{width:70px;height:70px;border-radius:50%;background:#0aa4f2;border:5px solid #fff;box-shadow:0 0 0 2px #0aa4f2;padding:0}
+.camShutter:active{background:#0889cc}
+/* ===== 教材选词 / 考级 卡片 ===== */
+.tbTop{display:flex;justify-content:center;gap:40px;background:#fff;padding:14px 0 0;border-bottom:1px solid var(--line);font-size:15px;color:#8b8b8b}
+.tbTop div{padding-bottom:11px}
+.tbTop div.on{color:#2f7de0;font-weight:700;border-bottom:2px solid #2f7de0}
+.tbVer{display:flex;align-items:center;padding:11px 14px;background:#fff;font-size:13px;color:#666}
+.tbVer .ch{margin-left:auto;color:#2f7de0;font-size:12px}
+.tbBody{display:flex;min-height:calc(100vh - 200px)}
+.tbSide{width:94px;flex:none;background:#fafbfc;border-right:1px solid var(--line)}
+.tbSide div{padding:14px 6px;text-align:center;font-size:13px;color:#8b8b8b;border-bottom:1px solid var(--line)}
+.tbSide div.on{color:#2f7de0;font-weight:700;background:#fff;border-left:3px solid #2f7de0}
+.tbUnits{flex:1;padding:12px;background:#f5f6f8;overflow-y:auto}
+.tbCard{position:relative;background:linear-gradient(130deg,#17438f,#0c2a66);border-radius:10px;margin-bottom:12px;padding:12px;color:#fff;min-height:106px;display:flex;gap:11px;overflow:hidden}
+.tbCard:active{filter:brightness(1.12)}
+.tbCard .cov{width:62px;height:82px;flex:none;background:#fff;border-radius:3px;padding:4px;display:flex;flex-direction:column;gap:3px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.tbCard .cov .ct{font-size:10px;color:#c0392b;font-weight:700;text-align:center;border:1px solid #ddd;border-radius:2px;padding:1px 0}
+.tbCard .cov .cb{flex:1;background:linear-gradient(135deg,#f7c76a,#ef8f4a);border-radius:2px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.tbCard .cov .cl{font-size:8px;text-align:center;color:#666;white-space:nowrap;overflow:hidden}
+.tbCard .info{flex:1;min-width:0;padding-top:2px}
+.tbCard .un{font-size:11px;color:#dbe7ff;line-height:1.45;max-height:32px;overflow:hidden;word-break:break-all}
+.tbCard .bt{font-size:17px;font-weight:800;color:#ff90a8;text-shadow:0 1px 3px rgba(0,0,0,.35);margin-top:8px;line-height:1.25}
+.tbCard .pg{position:absolute;right:8px;top:8px;background:rgba(255,255,255,.2);border-radius:4px;padding:2px 7px;font-size:12px}
+.tbCard .ud{position:absolute;right:10px;bottom:8px;font-style:italic;font-weight:800;color:#ff90a8;font-size:14px}
+.fbBadge{position:relative;display:inline-block}
+.fbBadge::after{content:'1';position:absolute;right:-8px;top:-7px;background:#f04b3a;color:#fff;border-radius:50%;font-size:9px;width:14px;height:14px;display:flex;align-items:center;justify-content:center}
+/* ===== 词表选词页 ===== */
+.wlBar{display:flex;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;background:#2f7de0;color:#fff}
+.wlBar .back{font-size:24px;width:32px}
+.wlBar h1{flex:1;text-align:center;margin:0;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wlBar .share{width:40px;text-align:center;font-size:11px;line-height:1.2}
+.wlBar .share b{display:block;font-size:18px;font-weight:400}
+.wlBanner{background:linear-gradient(150deg,#1a4fa0,#0e2f70);color:#fff;padding:14px;display:flex;gap:13px;align-items:center;position:relative;min-height:124px}
+.wlCover{width:80px;height:104px;flex:none;border-radius:4px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.28);padding:6px;display:flex;flex-direction:column;gap:4px}
+.wlCover .ct{font-size:10px;color:#c0392b;font-weight:700;text-align:center;border:1px solid #ddd;border-radius:2px;padding:1px 0}
+.wlCover .cb{flex:1;background:linear-gradient(135deg,#f7c76a,#ef8f4a);border-radius:2px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800;text-align:center;line-height:1.3}
+.wlCover .cl{font-size:8px;text-align:center;color:#666}
+.wlBText{flex:1;min-width:0;padding-right:4px}
+.wlBText h2{margin:0 0 6px;font-size:19px;font-weight:800;color:#ff8f5e;line-height:1.3;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.wlBText .sub{font-size:11px;opacity:.85;line-height:1.5;word-break:break-all}
+.wlBadge{display:inline-block;background:#ff6a2b;color:#fff;border-radius:4px;padding:3px 12px;font-weight:700;font-size:15px;margin-top:10px}
+.wlUnitD{position:absolute;right:12px;bottom:8px;color:#ff9a6b;font-style:italic;font-weight:800;font-size:15px}
+.wlCreator{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.32);padding:8px 14px;font-size:12px;color:#e8eefc}
+.wlCreator .av{width:26px;height:26px;border-radius:50%;background:#f5c33b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:none}
+.wlCreator .av2{width:26px;height:26px;border-radius:50%;background:#8a6f9e;margin-left:4px;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.wlTips{display:flex;align-items:center;justify-content:space-between;background:#eef3fb;padding:9px 14px;font-size:12px;color:#7a8494}
+.wlTips .sw{transform:scale(.82);transform-origin:right center}
+.wlSelBar{display:flex;align-items:center;padding:11px 14px;background:#f7f8fa;font-size:13px;color:#666;border-bottom:1px solid var(--line)}
+.wlSelBar .acts{margin-left:auto;display:flex;gap:16px;color:#2f7de0;font-size:13px;font-weight:600}
+.wlList{background:#fff;padding-bottom:76px}
+.wlRow{display:flex;align-items:center;gap:10px;padding:13px 14px 13px 26px;border-bottom:1px solid var(--line);position:relative;min-height:66px}
+.wlRow .corner{position:absolute;left:0;top:0;width:0;height:0;border-left:24px solid #4a90e2;border-bottom:24px solid transparent}
+.wlRow .corner b{position:absolute;left:-22px;top:-2px;color:#fff;font-size:10px;font-weight:600}
+.wlRow .spk{width:28px;flex:none;text-align:center;font-size:19px;color:#4a90e2;background:none;border:0;padding:0}
+.wlRow .body{flex:1;min-width:0}
+.wlRow .en{font-size:18px;font-weight:600;color:#262626}
+.wlRow .ph{font-size:12px;color:#8a857c;margin-left:8px}
+.wlRow .zh{font-size:12px;color:#949494;margin-top:3px}
+.wlRow .ck{width:23px;height:23px;border-radius:50%;border:2px solid #cfd6df;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700}
+.wlRow .ck.on{background:#4a90e2;border-color:#4a90e2}
+.wlFoot{position:fixed;left:0;right:0;bottom:0;height:68px;background:#f2f5fb;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 12px env(safe-area-inset-bottom);z-index:60}
+.wlFoot .cp{display:flex;flex-direction:column;align-items:center;font-size:11px;color:#555;width:48px;gap:2px;flex:none}
+.wlFoot .cp .ic{font-size:20px;line-height:1}
+.wlFoot .go{flex:1;background:#2f7de0;color:#fff;border:0;border-radius:10px;padding:13px 0;font-size:15px;font-weight:600}
+.wlFoot .chal{width:58px;text-align:center;font-size:11px;color:#555;position:relative;flex:none}
+.wlFoot .chal .ic{font-size:20px;display:block;line-height:1}
+.wlFoot .chal .nb{position:absolute;right:0;top:-6px;background:#f04b3a;color:#fff;border-radius:9px;font-size:10px;padding:1px 5px}
+.wlMask .maskCard{max-width:340px}
+.wlDetWord{font-size:28px;font-weight:700;color:var(--blue);margin-bottom:4px}
+.wlDetPh{font-size:13px;color:var(--muted);margin-bottom:10px}
+.wlDetZh{font-size:15px;margin-bottom:16px}
+.copyArea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px;font-family:inherit}
+html[data-theme=dark] .camTabs,html[data-theme=dark] .camBar,html[data-theme=dark] .tbTop,html[data-theme=dark] .tbVer,html[data-theme=dark] .tbSide,html[data-theme=dark] .wlList,html[data-theme=dark] .wlTips,html[data-theme=dark] .wlSelBar,html[data-theme=dark] .wlFoot{background:#1e1d1b;color:var(--ink)}
+html[data-theme=dark] .tbUnits{background:#131211}
+html[data-theme=dark] .tbSide div,html[data-theme=dark] .tbTop div{color:#9c978e}
+html[data-theme=dark] .wlRow .en{color:var(--ink)}
+html[data-theme=dark] .wlRow{border-color:var(--line)}
 </style>
 </head>
 <body>
@@ -214,7 +313,7 @@ html[data-theme=dark] .task2 .pub{background:rgba(0,0,0,.18);color:#a9a49a}
     </div>
     <div class="grid4">
       <div class="tile" onclick="openPlaza()"><span class="ico">📋</span><span>任务广场</span></div>
-      <div class="tile" onclick="showPage('viewOcrEdit')"><span class="ico">📷</span><span>拍照取词</span></div>
+      <div class="tile" onclick="openCamera()"><span class="ico">📷</span><span>拍照取词</span></div>
       <div class="tile" onclick="showPage('viewTextbook')"><span class="ico">📖</span><span>教材选词</span></div>
       <div class="tile" onclick="showPage('viewExam')"><span class="ico">🎓</span><span>英语考级</span></div>
       <div class="tile wide" onclick="openPalaceHome()"><span class="ico">🏛️</span><span>记忆宫殿 · 空间记忆法</span></div>
@@ -258,7 +357,7 @@ html[data-theme=dark] .task2 .pub{background:rgba(0,0,0,.18);color:#a9a49a}
       <div class="row" onclick="showPage('viewSysSet')"><span>系统设置</span><span class="val" id="mUiLang">简体中文 ›</span></div>
       <div class="row" onclick="toast('更多设置功能')"><span>更多设置</span><span class="val">›</span></div>
     </div>
-    <div style="text-align:center;color:var(--muted);font-size:12px;padding:16px">单词听写 · AI听写，你的学习好帮手<br>Version 1.6</div>
+    <div style="text-align:center;color:var(--muted);font-size:12px;padding:16px">单词听写 · AI听写，你的学习好帮手<br>Version 1.7</div>
   </div>
 </div>
 
@@ -271,18 +370,43 @@ html[data-theme=dark] .task2 .pub{background:rgba(0,0,0,.18);color:#a9a49a}
 </div>
 
 <div id="viewTextbook" class="page hidden">
-  <div class="subbar"><span class="back" onclick="backHome()">‹</span><h1>教材选词</h1><span class="sp">更换教材</span></div>
-  <div class="picker">
-    <div class="side"><div class="tabs"><button class="on" data-lv="primary" onclick="setTextbookLevel('primary')">小学</button><button data-lv="junior" onclick="setTextbookLevel('junior')">初中</button><button data-lv="senior" onclick="setTextbookLevel('senior')">高中</button></div><div id="tbGrades"></div></div>
-    <div class="main"><div class="hint" id="tbHint"></div><div id="tbUnits"></div></div>
+  <div class="subbar"><span class="back" onclick="backHome()">‹</span><h1>教材选词</h1><span class="sp fbBadge" onclick="feedback()">反馈</span></div>
+  <div class="tbTop" id="tbTop">
+    <div class="on" data-lv="primary" onclick="setTextbookLevel('primary')">小学</div>
+    <div data-lv="junior" onclick="setTextbookLevel('junior')">初中</div>
+    <div data-lv="senior" onclick="setTextbookLevel('senior')">高中</div>
   </div>
+  <div class="tbVer"><span>教材版本：<b id="tbVerName">人教版PEP(三起)</b></span><span class="ch" onclick="showVerMask()">更换教材 ›</span></div>
+  <div class="tbBody"><div class="tbSide" id="tbGrades"></div><div class="tbUnits" id="tbUnits"></div></div>
 </div>
 
 <div id="viewExam" class="page hidden">
-  <div class="subbar"><span class="back" onclick="backHome()">‹</span><h1>英语考级</h1><span class="sp">反馈</span></div>
-  <div class="picker">
-    <div class="side"><div class="tabs"><button class="on" data-ex="cet4" onclick="setExam('cet4')">四级</button><button data-ex="cet6" onclick="setExam('cet6')">六级</button><button data-ex="ket" onclick="setExam('ket')">KET</button><button data-ex="pet" onclick="setExam('pet')">PET</button></div><div id="exLetters"></div></div>
-    <div class="main"><div class="hint" id="exHint"></div><div id="exGroups"></div></div>
+  <div class="subbar"><span class="back" onclick="backHome()">‹</span><h1>英语考级</h1><span class="sp" onclick="feedback()">反馈</span></div>
+  <div class="tbTop" id="exTop">
+    <div class="on" data-ex="cet4" onclick="setExam('cet4')">四级</div>
+    <div data-ex="cet6" onclick="setExam('cet6')">六级</div>
+    <div data-ex="ket" onclick="setExam('ket')">KET</div>
+    <div data-ex="pet" onclick="setExam('pet')">PET</div>
+  </div>
+  <div class="tbVer"><span id="exHint">词书：大学英语四级考试词汇</span></div>
+  <div class="tbBody"><div class="tbSide" id="exLetters"></div><div class="tbUnits" id="exGroups"></div></div>
+</div>
+
+<div id="viewWordList" class="page hidden">
+  <div class="wlBar"><span class="back" onclick="backFromWordList()">‹</span><h1 id="wlTitle">词表</h1><span class="share" onclick="toast('词表已在本地生成，可分享给好友')"><b>↗</b>分享</span></div>
+  <div class="wlBanner">
+    <div class="wlCover" id="wlCover"><div class="ct" id="wlCoverT">英语</div><div class="cb" id="wlCoverB">人教版</div><div class="cl" id="wlCoverL">三年级上册</div></div>
+    <div class="wlBText"><h2 id="wlBTitle">小学英语人教版</h2><div class="sub" id="wlBSub"></div><span class="wlBadge" id="wlBadge">共 0 个</span></div>
+    <span class="wlUnitD" id="wlUnitD"></span>
+  </div>
+  <div class="wlCreator"><span class="av">AI</span><span>AI听写</span><span class="av2">👤</span><span id="wlCreated">创建于2025-01-02</span></div>
+  <div class="wlTips"><span id="wlTipText">点击单词，可查看释义和口语评测</span><span>释义</span><div class="sw on" id="wlZhSw" onclick="wlToggleZh()"></div></div>
+  <div class="wlSelBar"><span id="wlCount">听写的单词，共0个</span><span class="acts"><span onclick="wlAll(false)">全部取消</span><span onclick="wlInvert()">反选</span></span></div>
+  <div class="wlList" id="wlList"></div>
+  <div class="wlFoot">
+    <div class="cp" onclick="wlCopy()"><span class="ic">📋</span><span>复制</span></div>
+    <button class="go" id="wlGo" onclick="wlStart()">开始听写 0 个单词</button>
+    <div class="chal" onclick="toast('挑战者榜：本地排行榜见首页入口')"><span class="nb" id="wlChalNb">0</span><span class="ic">🏃</span><span>挑战者</span></div>
   </div>
 </div>
 
@@ -339,7 +463,7 @@ html[data-theme=dark] .task2 .pub{background:rgba(0,0,0,.18);color:#a9a49a}
       <div class="setRow"><div><div class="lb">手写字体</div><div class="ds">开启后单词使用手写字体显示</div></div><div class="sw" id="swHand" onclick="toggleSetting('handFont')"></div></div>
       <div class="setRow"><div><div class="lb">任务封面显示批改图</div><div class="ds">如任务已完成作答，则在列表中显示批改图</div></div><div class="sw" id="swMark" onclick="toggleSetting('showMark')"></div></div>
     </div>
-    <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:20px">单词听写 · Version 1.6</p>
+    <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:20px">单词听写 · Version 1.7</p>
   </div>
 </div>
 
@@ -351,10 +475,35 @@ html[data-theme=dark] .task2 .pub{background:rgba(0,0,0,.18);color:#a9a49a}
   </div>
 </div>
 
+<div id="viewCamera" class="hidden">
+  <div class="camTabs">
+    <div class="on" id="camTabWord" onclick="switchCamTab('word')">识别单词</div>
+    <div id="camTabObj" onclick="switchCamTab('obj')">识别物体</div>
+  </div>
+  <div class="camStage">
+    <video id="camVideo" playsinline muted autoplay></video>
+    <div class="camPh" id="camPh"><span class="ci">📷</span><span>正在打开相机…</span></div>
+    <div class="camGrid"></div>
+    <div class="camTip">
+      <div class="t1" id="camTipText">请对准英文拍照</div>
+      <div class="camSort">
+        <label><input type="radio" name="osort" value="row" checked onchange="setOcrOrder('row')">按行排序</label>
+        <label><input type="radio" name="osort" value="col" onchange="setOcrOrder('col')">按列排序</label>
+      </div>
+    </div>
+  </div>
+  <div class="camBar">
+    <div class="cb" onclick="closeCamera()"><span class="ci">✕</span><span>取消</span></div>
+    <button class="camShutter" onclick="takeShot()"></button>
+    <div class="cb" onclick="document.getElementById('galInput').click()"><span class="ci">🖼️</span><span>相册</span></div>
+  </div>
+</div>
+
 <div id="viewOcrEdit" class="page hidden">
-  <div class="subbar"><span class="back" onclick="backHome()">‹</span><h1>拍照取词</h1><span class="sp" onclick="document.getElementById('galInput').click()">相册</span></div>
+  <div class="subbar"><span class="back" onclick="openCamera()">‹</span><h1>拍照取词</h1><span class="sp" onclick="openCamera()">重拍</span></div>
   <div class="wrap"><div class="card">
-    <button class="btn light" onclick="document.getElementById('camInput').click()">拍照识别手写单词</button>
+    <div class="hint" id="ocrOrderHint">识别排序：按行排序（可在拍照页切换）</div>
+    <button class="btn light" onclick="openCamera()">重新拍照识别</button>
     <button class="btn ghost" onclick="document.getElementById('galInput').click()">从相册选择</button>
     <p style="font-size:13px;color:var(--muted)">识别后可手动校对，每行一个：单词 中文（中文可省略）</p>
     <textarea id="wordList" spellcheck="false"></textarea>
@@ -436,6 +585,32 @@ html[data-theme=dark] .task2 .pub{background:rgba(0,0,0,.18);color:#a9a49a}
     <button class="maskCancel" onclick="cancelAccent()">取消</button>
   </div>
 </div>
+<div id="verMask" class="mask hidden">
+  <div class="maskCard">
+    <h3>更换教材</h3>
+    <p class="maskSub">当前为内置示例词库，切换版本不改变已有听写记录</p>
+    <div class="accPick" id="verPick"></div>
+    <button class="maskCancel" onclick="$('verMask').classList.add('hidden')">取消</button>
+  </div>
+</div>
+<div id="copyMask" class="mask hidden">
+  <div class="maskCard">
+    <h3>复制单词</h3>
+    <p class="maskSub">已尝试自动复制；若未成功，可长按文本框全选复制</p>
+    <textarea class="copyArea" id="copyArea"></textarea>
+    <button class="maskCancel" onclick="$('copyMask').classList.add('hidden')">关闭</button>
+  </div>
+</div>
+<div id="wlDetailMask" class="mask hidden">
+  <div class="maskCard">
+    <h3 id="wlDetWord">word</h3>
+    <div class="wlDetPh" id="wlDetPh"></div>
+    <div class="wlDetZh" id="wlDetZh"></div>
+    <button class="btn light" onclick="wlPlay(wlDetailIdx)">🔊 播放真人发音</button>
+    <p class="maskSub" style="margin:12px 0 0">口语评测需联网语音服务，本地版以真人发音跟读替代</p>
+    <button class="maskCancel" onclick="$('wlDetailMask').classList.add('hidden')">关闭</button>
+  </div>
+</div>
 <div class="tabbar" id="tabbar">
   <div class="on" data-tab="tabHome" onclick="switchTab('tabHome')"><span class="ti">🔤</span><span>取词</span></div>
   <div data-tab="tabRecord" onclick="switchTab('tabRecord')"><span class="ti">📋</span><span>记录</span></div>
@@ -450,7 +625,22 @@ const $ = id => document.getElementById(id);
 function toast(msg,ms){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',ms||2000);}
 function overlay(on,text){$('overlay').classList.toggle('hidden',!on);if(text)$('overlayText').textContent=text;}
 
-const KEY={ok:'dict_ok_v1',wrong:'dict_wrong_v1',fav:'dict_fav_v1',progress:'dict_progress_v1',settings:'dict_settings_v1',checkin:'dict_checkin_v1',recent:'dict_recent_v1',accent:'dict_accent_v1',palace:'dict_palace_v1',links:'dict_links_v1'};
+const KEY={ok:'dict_ok_v1',wrong:'dict_wrong_v1',fav:'dict_fav_v1',progress:'dict_progress_v1',settings:'dict_settings_v1',checkin:'dict_checkin_v1',recent:'dict_recent_v1',accent:'dict_accent_v1',palace:'dict_palace_v1',links:'dict_links_v1',wlSelect:'dict_wl_select_v1',wlZh:'dict_wl_zh_v1',ocrOrder:'dict_ocr_order_v1',tbVer:'dict_tb_ver_v1'};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 常用词音标（示例词库中有则显示，无则留空） */
+const PHON={
+ 'a':'[eɪ]','an':'[æn; ən]','abandon':'[əˈbændən]','able':'[ˈeɪbl]','ability':'[əˈbɪləti]','aboard':'[əˈbɔːd]','abolish':'[əˈbɒlɪʃ]',
+ 'name':'[neɪm]','nice':'[naɪs]','ear':'[ɪə(r)]','hand':'[hænd]','eye':'[aɪ]','mouth':'[maʊθ]','arm':'[ɑːm]',
+ 'humorous':'[ˈhjuːmərəs]','person':'[ˈpɜːsn]','thought':'[θɔːt]','harmed':'[hɑːmd]','active':'[ˈæktɪv]','believe':'[bɪˈliːv]','secret':'[ˈsiːkrət]','height':'[haɪt]','second':'[ˈsekənd]','test':'[test]',
+ 'however':'[haʊˈevə(r)]','scared':'[sked]','attack':'[əˈtæk]','brave':'[breɪv]','patient':'[ˈpeɪʃnt]','thoughtful':'[ˈθɔːtfl]','plastic':'[ˈplæstɪk]','cheap':'[tʃiːp]','environment':'[ɪnˈvaɪrənmənt]','foreign':'[ˈfɒrən]',
+ 'language':'[ˈlæŋɡwɪdʒ]','earthquake':'[ˈɜːθkweɪk]','offer':'[ˈɒfə(r)]','programme':'[ˈprəʊɡræm]','attention':'[əˈtenʃn]','aware':'[əˈweə(r)]','importance':'[ɪmˈpɔːtns]','develop':'[dɪˈveləp]','pizza':'[ˈpiːtsə]',
+ 'abroad':'[əˈbrɔːd]','accept':'[əkˈsept]','achieve':'[əˈtʃiːv]','advice':'[ədˈvaɪs]','afraid':'[əˈfreɪd]','agree':'[əˈɡriː]','allow':'[əˈlaʊ]','almost':'[ˈɔːlməʊst]','already':'[ɔːlˈredi]','animal':'[ˈænɪml]',
+ 'answer':'[ˈɑːnsə(r)]','appear':'[əˈpɪə(r)]','army':'[ˈɑːmi]','around':'[əˈraʊnd]','arrive':'[əˈraɪv]','article':'[ˈɑːtɪkl]','artist':'[ˈɑːtɪst]','attend':'[əˈtend]','avoid':'[əˈvɔɪd]','awake':'[əˈweɪk]',
+ 'balance':'[ˈbæləns]','barrier':'[ˈbæriə(r)]','behave':'[bɪˈheɪv]','benefit':'[ˈbenɪfɪt]','blend':'[blend]','brief':'[briːf]','budget':'[ˈbʌdʒɪt]','calculate':'[ˈkælkjuleɪt]','campaign':'[kæmˈpeɪn]','cancel':'[ˈkænsl]',
+ 'capable':'[ˈkeɪpəbl]','capacity':'[kəˈpæsəti]','career':'[kəˈrɪə(r)]','casual':'[ˈkæʒuəl]','category':'[ˈkætəɡəri]','caution':'[ˈkɔːʃn]','challenge':'[ˈtʃælɪndʒ]','characteristic':'[ˌkærəktəˈrɪstɪk]','cheat':'[tʃiːt]','chemistry':'[ˈkeməstri]',
+ 'book':'[bʊk]','pen':'[pen]','pencil':'[ˈpensl]','ruler':'[ˈruːlə(r)]','bag':'[bæɡ]','desk':'[desk]','chair':'[tʃeə(r)]','door':'[dɔː(r)]','window':'[ˈwɪndəʊ]','teacher':'[ˈtiːtʃə(r)]','student':'[ˈstjuːdnt]','school':'[skuːl]',
+ 'friend':'[frend]','family':'[ˈfæməli]','mother':'[ˈmʌðə(r)]','father':'[ˈfɑːðə(r)]','sister':'[ˈsɪstə(r)]','brother':'[ˈbrʌðə(r)]','happy':'[ˈhæpi]','sad':'[sæd]','big':'[bɪɡ]','small':'[smɔːl]','good':'[ɡʊd]','bad':'[bæd]'
+};
 function load(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v==null?def:v;}catch(e){return def;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast('本地存储不可用');}}
 let okList=load(KEY.ok,[]),wrongList=load(KEY.wrong,[]),favList=load(KEY.fav,[]);
@@ -463,9 +653,10 @@ function todayStr(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+
 function yesterdayStr(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function checkinCount(n){const t=todayStr();if(checkin.todayDate!==t){checkin.today=0;checkin.todayDate=t;}checkin.today+=n;if(checkin.last!==t){checkin.streak=(checkin.last===yesterdayStr())?checkin.streak+1:1;checkin.last=t;}save(KEY.checkin,checkin);}
 
-const PAGES=['tabHome','tabRecord','tabMine','viewPlaza','viewTextbook','viewExam','viewMyTasks','viewMyWords','viewSettings','viewSysSet','viewRank','viewOcrEdit','viewPalace','palaceWalk','dictView','resultView'];
+const PAGES=['tabHome','tabRecord','tabMine','viewPlaza','viewTextbook','viewExam','viewWordList','viewMyTasks','viewMyWords','viewSettings','viewSysSet','viewRank','viewCamera','viewOcrEdit','viewPalace','palaceWalk','dictView','resultView'];
 const TABS=['tabHome','tabRecord','tabMine'];
 function showPage(id){PAGES.forEach(p=>$(p).classList.toggle('hidden',p!==id));$('tabbar').classList.toggle('hidden',!TABS.includes(id));if(TABS.includes(id))document.querySelectorAll('#tabbar div').forEach(d=>d.classList.toggle('on',d.dataset.tab===id));
+  if(id!=='viewCamera'&&typeof stopPreview==='function')stopPreview();
   if(id==='tabRecord')renderRecords();if(id==='tabMine')renderMine();if(id==='viewMyTasks')renderMyTasks();if(id==='viewMyWords')renderMyWords();if(id==='viewPlaza')renderPlaza();if(id==='viewSettings')renderSettings();}
 function switchTab(id){showPage(id);}
 function backHome(){showPage('tabHome');}
@@ -686,9 +877,8 @@ function randomReview(){
 function newTaskFromWords(){
   const pool=dedupWords(okList.concat(wrongList,favList));
   if(!pool.length){toast('还没有词汇，先去听写或拍照取词');return;}
-  currentTask={id:'mt_'+Date.now(),name:'我的词汇任务 '+todayStr(),words:pool};
-  toast('已新建任务：'+pool.length+' 个词',1600);
-  startWithWords(pool);
+  const id='mt_'+Date.now();
+  openWordList({id:id,name:'我的词汇任务 '+todayStr(),words:pool,from:'viewMyWords',cover:'exam',badge:'共 '+pool.length+' 个'});
 }
 
 /* ===== 排行榜 ===== */
@@ -761,24 +951,127 @@ function renderPlaza(){
 }
 function openPlaza(){const s=$('plazaSearch');if(s)s.value='';renderPlaza();showPage('viewPlaza');}
 
-let tbLevel='primary',tbGrade='';
-function setTextbookLevel(lv){tbLevel=lv;tbGrade='';document.querySelectorAll('.side .tabs button[data-lv]').forEach(b=>b.classList.toggle('on',b.dataset.lv===lv));renderTextbook();}
-function renderTextbook(){const bank=BANK.textbook[tbLevel],grades=Object.keys(bank.grades);if(!tbGrade)tbGrade=grades[0];$('tbGrades').innerHTML=grades.map(g=>'<div class="'+(g===tbGrade?'on':'')+'" onclick="pickGrade(\''+g+'\')">'+g+'</div>').join('');$('tbHint').textContent='教材版本：'+bank.label;
-  $('tbUnits').innerHTML=bank.grades[tbGrade].map((u,i)=>{const id='tb_'+tbLevel+'_'+tbGrade+'_'+i;const ws=u[1];return '<div class="unit" onclick="runById(\''+id+'\')"><h4>'+u[0]+'</h4><p>'+(progress[id]?progress[id].correct+'/'+ws.length:'0/'+ws.length)+' · '+ws.length+' 词</p></div>';}).join('');}
+const TB_VERS=['人教版PEP(三起)','外研版(三起)','译林版','北师大版'];
+let tbLevel='primary',tbGrade='',tbVer=load(KEY.tbVer,0);
+function setTextbookLevel(lv){tbLevel=lv;tbGrade='';document.querySelectorAll('#tbTop div[data-lv]').forEach(b=>b.classList.toggle('on',b.dataset.lv===lv));renderTextbook();}
+function renderTextbook(){const bank=BANK.textbook[tbLevel],grades=Object.keys(bank.grades);if(!tbGrade||grades.indexOf(tbGrade)<0)tbGrade=grades[0];
+  $('tbGrades').innerHTML=grades.map(g=>'<div class="'+(g===tbGrade?'on':'')+'" onclick="pickGrade(\''+g+'\')">'+g+'</div>').join('');
+  $('tbVerName').textContent=TB_VERS[tbVer]||bank.label;
+  $('tbUnits').innerHTML=bank.grades[tbGrade].map((u,i)=>{
+    const id='tb_'+tbLevel+'_'+tbGrade+'_'+i,ws=u[1],p=progress[id]?progress[id].correct:0;
+    return '<div class="tbCard" onclick="runById(\''+id+'\')"><div class="cov"><div class="ct">英语</div><div class="cb">人教版</div><div class="cl">'+esc(tbGrade)+'</div></div>'
+      +'<div class="info"><div class="un">'+esc(u[0])+'</div><div class="bt">'+esc(({primary:'小学英语人教版',junior:'初中英语',senior:'高中英语'})[tbLevel])+' '+esc(tbGrade)+'</div></div>'
+      +'<span class="pg">'+p+'/'+ws.length+'</span><span class="ud">unit '+(i+1)+'</span></div>';
+  }).join('');}
 function pickGrade(g){tbGrade=g;renderTextbook();}
+function showVerMask(){$('verPick').innerHTML=TB_VERS.map((v,i)=>'<button onclick="pickTbVer('+i+')">'+esc(v)+(i===tbVer?' <span>✓ 当前</span>':'')+'</button>').join('');$('verMask').classList.remove('hidden');}
+function pickTbVer(i){tbVer=i;save(KEY.tbVer,i);$('verMask').classList.add('hidden');renderTextbook();toast('已切换为：'+TB_VERS[i]);}
+function feedback(){toast('有 1 条新反馈：词库为内置示例数据，可拍照取词自定义');}
 window._lookup=window._lookup||{};
 function registerTask(id,name,words){window._lookup=window._lookup||{};window._lookup[id]={name:name,words:words};}
 
 let exKey='cet4',exLetter='';
-function setExam(k){exKey=k;exLetter='';document.querySelectorAll('.side .tabs button[data-ex]').forEach(b=>b.classList.toggle('on',b.dataset.ex===k));renderExam();}
-function renderExam(){const bank=BANK.exam[exKey],groups=bank.groups;const letters=[];groups.forEach(g=>{const l=g[0][0];if(letters.indexOf(l)<0)letters.push(l);});$('exLetters').innerHTML=letters.map(l=>'<div class="'+(exLetter===l?'on':'')+'" onclick="pickLetter(\''+l+'\')">'+l+'</div>').join('');const cur=exLetter||letters[0];$('exHint').textContent='教材版本：'+bank.label;
-  $('exGroups').innerHTML=groups.filter(g=>g[0][0]===cur).map(g=>{const id='ex_'+exKey+'_'+g[0].replace(/[^A-Za-z0-9]/g,'');registerTask(id,g[0],g[1]);return '<div class="unit" onclick="runById(\''+id+'\')"><h4>'+g[0]+'</h4><p>'+(progress[id]?progress[id].correct+'/'+g[1].length:'0/'+g[1].length)+' · 共'+g[1].length+'个</p></div>';}).join('');}
+function setExam(k){exKey=k;exLetter='';document.querySelectorAll('#exTop div[data-ex]').forEach(b=>b.classList.toggle('on',b.dataset.ex===k));renderExam();}
+function renderExam(){const bank=BANK.exam[exKey],groups=bank.groups,letters=[];groups.forEach(g=>{const l=g[0][0].toUpperCase();if(letters.indexOf(l)<0)letters.push(l);});
+  $('exLetters').innerHTML=letters.map(l=>'<div class="'+(exLetter===l?'on':'')+'" onclick="pickLetter(\''+l+'\')">'+l+'</div>').join('');
+  const cur=exLetter||letters[0];$('exHint').textContent='词书：'+bank.label;
+  $('exGroups').innerHTML=groups.filter(g=>g[0][0].toUpperCase()===cur).map(g=>{
+    const id='ex_'+exKey+'_'+g[0].replace(/[^A-Za-z0-9]/g,''),p=progress[id]?progress[id].correct:0;
+    registerTask(id,g[0],g[1]);
+    return '<div class="tbCard" onclick="runById(\''+id+'\')"><div class="cov"><div class="ct">CET</div><div class="cb">四级词汇</div><div class="cl">考试大纲</div></div>'
+      +'<div class="info"><div class="un">'+esc(g[0])+'</div><div class="bt">全国大学英语考试词汇</div></div>'
+      +'<span class="pg">'+p+'/'+g[1].length+'</span></div>';
+  }).join('');}
 function pickLetter(l){exLetter=l;renderExam();}
 
 let currentTask={id:'',name:'',words:[]};
-function openTask(id){const t=PLAZA.find(x=>x.id===id);if(t)runTask(id,t.name,t.words);}
-function runById(id){const t=window._lookup[id];if(t)runTask(id,t.name,t.words);else toast('词表未加载');}
+function openTask(id){const t=PLAZA.find(x=>x.id===id);if(t)openWordList({id:id,name:t.name,words:t.words,badge:t.badge||('共 '+t.words.length+' 个'),cover:'exam',bTitle:t.name,bSub:t.desc,from:'viewPlaza',chal:925});}
+function runById(id){const t=window._lookup[id];if(!t){toast('词表未加载');return;}const isEx=id.indexOf('ex_')===0;openWordList({id:id,name:t.name,words:t.words,from:isEx?'viewExam':'viewTextbook',cover:isEx?'exam':'textbook',unit:isEx?'':(id.split('_').pop()*1+1),chal:isEx?425:0});}
 function runTask(id,name,words){registerTask(id,name,words);currentTask={id:id,name:name,words:words};startWithWords(words);}
+
+/* ================= 词表选词页 ================= */
+let wl={id:'',name:'',words:[],sel:{},zh:true,from:'tabHome'},wlDetailIdx=0;
+function openWordList(o){
+  registerTask(o.id,o.name,o.words);
+  const saved=load(KEY.wlSelect,{})[o.id];
+  const sel={};o.words.forEach((w,i)=>{sel[i]=saved?!!saved[wkey(w)]:true;});
+  wl={id:o.id,name:o.name,words:o.words,sel:sel,zh:load(KEY.wlZh,true),from:o.from||'tabHome',
+      unit:o.unit||'',created:o.created||'2025-01-02',chal:o.chal||0,badge:o.badge||('共 '+o.words.length+' 个'),
+      cover:o.cover||'textbook',bTitle:o.bTitle||'',bSub:o.bSub||'',tip:o.tip||'点击单词，可查看释义和口语评测'};
+  renderWordList();showPage('viewWordList');
+}
+function backFromWordList(){showPage(wl.from==='viewMyWords'||wl.from==='viewPlaza'||wl.from==='viewTextbook'||wl.from==='viewExam'?wl.from:'tabHome');}
+function renderWordList(){
+  $('wlTitle').textContent=wl.name;
+  $('wlBTitle').textContent=wl.bTitle||(wl.cover==='exam'?'全国大学英语考试词汇':({primary:'小学英语人教版',junior:'初中英语',senior:'高中英语'})[tbLevel]);
+  $('wlBSub').textContent=wl.bSub||wl.name;
+  $('wlBadge').textContent=wl.badge;
+  $('wlUnitD').textContent=wl.unit?'unit '+wl.unit:'';
+  $('wlCoverT').textContent=wl.cover==='exam'?'CET':'英语';
+  $('wlCoverB').textContent=wl.cover==='exam'?'四级词汇':'人教版';
+  $('wlCoverL').textContent=wl.cover==='exam'?'考试大纲':tbGrade;
+  $('wlCreated').textContent='创建于'+wl.created;
+  $('wlTipText').textContent=wl.tip;
+  $('wlZhSw').classList.toggle('on',wl.zh);
+  const n=wl.words.filter((w,i)=>wl.sel[i]).length;
+  $('wlCount').textContent='听写的单词，共'+n+'个';
+  $('wlGo').textContent='开始听写 '+n+' 个单词';
+  $('wlChalNb').textContent=wl.chal||Math.max(1,Math.round(wl.words.length*10.6));
+  $('wlList').innerHTML=wl.words.map((w,i)=>'<div class="wlRow" onclick="wlDetail('+i+')">'
+    +'<span class="corner"><b>'+(i+1)+'</b></span>'
+    +'<button class="spk" onclick="event.stopPropagation();wlPlay('+i+')">🔊</button>'
+    +'<div class="body"><div><span class="en">'+esc(w.en)+'</span>'+(PHON[wkey(w)]?'<span class="ph">'+esc(PHON[wkey(w)])+'</span>':'')+'</div>'
+    +(wl.zh?'<div class="zh">'+esc(w.zh||'')+'</div>':'')+'</div>'
+    +'<div class="ck '+(wl.sel[i]?'on':'')+'" onclick="event.stopPropagation();wlToggle('+i+')">'+(wl.sel[i]?'✓':'')+'</div></div>').join('');
+}
+function persistWl(){const all=load(KEY.wlSelect,{});all[wl.id]={};wl.words.forEach((w,i)=>{if(wl.sel[i])all[wl.id][wkey(w)]=1;});save(KEY.wlSelect,all);}
+function wlToggle(i){wl.sel[i]=!wl.sel[i];persistWl();renderWordList();}
+function wlAll(on){wl.words.forEach((w,i)=>wl.sel[i]=on);persistWl();renderWordList();toast(on?'已全选':'已全部取消');}
+function wlInvert(){wl.words.forEach((w,i)=>wl.sel[i]=!wl.sel[i]);persistWl();renderWordList();}
+function wlToggleZh(){wl.zh=!wl.zh;save(KEY.wlZh,wl.zh);renderWordList();}
+function wlStart(){const ws=wl.words.filter((w,i)=>wl.sel[i]);if(!ws.length){toast('请至少选择一个单词');return;}currentTask={id:wl.id,name:wl.name,words:ws};registerTask(wl.id,wl.name,ws);startWithWords(ws);}
+function wlPlay(i){const w=wl.words[i];if(!w)return;try{AndroidBridge.playVoice(voiceUrl(w.en,load(KEY.accent,'us')),'wl_'+i,settings.rate);toast('🔊 '+w.en);}catch(e){toast('发音不可用');}}
+function wlDetail(i){wlDetailIdx=i;const w=wl.words[i];$('wlDetWord').textContent=w.en;$('wlDetPh').textContent=PHON[wkey(w)]||'';$('wlDetZh').textContent=w.zh||'（暂无释义）';$('wlDetailMask').classList.remove('hidden');}
+function wlCopy(){
+  const ws=wl.words.filter((w,i)=>wl.sel[i]),txt=ws.map(w=>w.en+(w.zh?' '+w.zh:'')).join('\n');
+  $('copyArea').value=txt;let done=false;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).catch(()=>{});done=true;}}catch(e){}
+  if(!done){try{$('copyArea').select();done=document.execCommand('copy');}catch(e){}}
+  $('copyMask').classList.remove('hidden');toast(done?'已复制 '+ws.length+' 个单词':'请在弹窗中长按复制');
+}
+
+/* ================= 相机取景识别 ================= */
+let camStream=null,camMode='word',ocrOrder=load(KEY.ocrOrder,'row');
+function openCamera(){showPage('viewCamera');switchCamTab('word');document.querySelectorAll('.camSort input').forEach(r=>r.checked=(r.value===ocrOrder));startPreview();}
+function startPreview(){
+  const v=$('camVideo');if(!v)return;
+  if(camStream){try{v.srcObject=camStream;v.play();}catch(e){}return;}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camFallback();return;}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
+    .then(s=>{camStream=s;v.srcObject=s;$('camPh').classList.add('hidden');v.play().catch(()=>{});})
+    .catch(()=>camFallback());
+}
+function camFallback(){$('camPh').innerHTML='<span class="ci">📷</span><span>相机预览不可用<br>点下方快门将调用系统相机拍照</span>';$('camPh').classList.remove('hidden');}
+function stopPreview(){if(camStream){try{camStream.getTracks().forEach(t=>t.stop());}catch(e){}camStream=null;}const v=$('camVideo');if(v)v.srcObject=null;}
+function switchCamTab(m){camMode=m;$('camTabWord').classList.toggle('on',m==='word');$('camTabObj').classList.toggle('on',m==='obj');$('camTipText').textContent=m==='word'?'请对准英文拍照':'请对准物体拍照（当前仅支持英文单词识别）';}
+function setOcrOrder(o){ocrOrder=o;save(KEY.ocrOrder,o);toast(o==='row'?'按行排序':'按列排序');}
+function takeShot(){
+  if(camMode!=='word'){toast('物体识别暂不支持，请切回「识别单词」');return;}
+  const v=$('camVideo');
+  if(camStream&&v.videoWidth){
+    const c=document.createElement('canvas'),scale=Math.min(1,1600/Math.max(v.videoWidth,v.videoHeight));
+    c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);
+    c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+    doRecognize(c.toDataURL('image/jpeg',0.9));
+  }else $('camInput').click();
+}
+function doRecognize(dataUrl){
+  overlay(true,'正在识别手写单词…');$('preview').src=dataUrl;$('preview').style.display='block';
+  let ok=false;
+  try{AndroidBridge.recognize(dataUrl,ocrOrder);ok=true;}catch(e){try{AndroidBridge.recognize(dataUrl);ok=true;}catch(e2){}}
+  if(!ok){overlay(false);toast('识别接口不可用');}
+}
+function closeCamera(){stopPreview();backHome();}
 function startQuickDictation(){const txt=$('quickInput').value.trim();if(!txt){toast('请输入要听写的单词');return;}const ws=parseWordsFromText(txt.replace(/[,，\s]+/g,'\n'));if(!ws.length){toast('未识别到英文单词');return;}currentTask={id:'quick_'+Date.now(),name:'快速听写',words:ws};startWithWords(ws);}
 function startDictationFromEdit(){const ws=parseEdit();if(!ws.length){toast('词表为空');return;}currentTask={id:currentTask.id||('ocr_'+Date.now()),name:currentTask.name||'拍照取词',words:ws};startWithWords(ws);}
 
@@ -938,9 +1231,9 @@ function saveSettings(){
   toast('设置已保存');backHome();
 }
 
-function handleFile(input){const f=input.files&&input.files[0];if(!f)return;overlay(true,'正在识别手写单词…');const img=new Image();img.onload=()=>{const scale=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);$('preview').src=c.toDataURL('image/jpeg',0.85);$('preview').style.display='block';AndroidBridge.recognize(c.toDataURL('image/jpeg',0.9));URL.revokeObjectURL(img.src);input.value='';};img.onerror=()=>{overlay(false);toast('图片读取失败');};img.src=URL.createObjectURL(f);}
+function handleFile(input){const f=input.files&&input.files[0];if(!f)return;overlay(true,'正在读取图片…');const img=new Image();img.onload=()=>{const scale=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);doRecognize(c.toDataURL('image/jpeg',0.9));URL.revokeObjectURL(img.src);input.value='';};img.onerror=()=>{overlay(false);toast('图片读取失败');};img.src=URL.createObjectURL(f);}
 $('camInput').addEventListener('change',()=>handleFile($('camInput')));$('galInput').addEventListener('change',()=>handleFile($('galInput')));
-window.__ocrResult=jsonStr=>{let r;try{r=JSON.parse(jsonStr);}catch(e){r={error:'结果解析失败'};}overlay(false);if(r.error){toast('识别失败：'+r.error,3000);return;}const ws=parseWordsFromText(r.text||'');if(!ws.length){toast('未识别到英文单词，请重拍或手动输入',3000);return;}$('wordList').value=ws.map(w=>w.zh?w.en+' '+w.zh:w.en).join('\n');parseEdit();toast('识别到 '+ws.length+' 个单词，可校对后听写',3000);};
+window.__ocrResult=jsonStr=>{let r;try{r=JSON.parse(jsonStr);}catch(e){r={error:'结果解析失败'};}overlay(false);if(r.error){toast('识别失败：'+r.error,3000);return;}const ws=parseWordsFromText(r.text||'');if(!ws.length){toast('未识别到英文单词，请重拍或手动输入',3000);return;}$('wordList').value=ws.map(w=>w.zh?w.en+' '+w.zh:w.en).join('\n');parseEdit();$('ocrOrderHint').textContent='识别排序：'+(ocrOrder==='row'?'按行排序':'按列排序')+'（可在拍照页切换）';showPage('viewOcrEdit');toast('识别到 '+ws.length+' 个单词，可校对后听写',3000);};
 
 function updateTtsState(ok){const el=$('ttsState');if(ok){el.textContent='✅ 在线真人发音库 · 美式/英式可选';el.style.color='var(--ok)';}else{el.textContent='✅ 在线真人发音库 · 断网时自动用系统语音';el.style.color='var(--ok)';}}
 window.__ttsReady=updateTtsState;
