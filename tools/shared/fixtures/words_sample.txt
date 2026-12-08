@@ -1,0 +1,10 @@
+apple 苹果
+Banana 香蕉
+apple 苹果复写
+can't 不能
+mother-in-law 岳母
+don’t 不要（弯引号）
+   spaced   空格   
+没有英文的一行
+test-case 测试用例
+TEST 大写
