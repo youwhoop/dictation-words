@@ -5,477 +5,361 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>单词听写</title>
 <style>
-  :root {
-    --bg: #f7f5f0; --card: #fff; --ink: #2c2a26; --muted: #7a756c;
-    --accent: #4a6fa5; --accent-soft: #e8eff8; --line: #e5e0d8; --ok: #3f8f6b;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; padding: 16px 14px 40px; background: var(--bg); color: var(--ink);
-    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-    line-height: 1.55; font-size: 15px;
-  }
-  h1 { font-size: 20px; margin: 4px 0 2px; text-align: center; }
-  .sub { color: var(--muted); font-size: 12px; text-align: center; margin-bottom: 14px; }
-  .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-    padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.04);
-  }
-  .card h2 { margin: 0 0 10px; font-size: 16px; }
-  .btn {
-    display: block; width: 100%; border: 0; border-radius: 12px; padding: 13px;
-    font-size: 16px; font-weight: 600; margin-bottom: 10px; cursor: pointer;
-  }
-  .btn.primary { background: var(--accent); color: #fff; }
-  .btn.plain { background: var(--accent-soft); color: var(--accent); }
-  .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--muted); }
-  .btn:active { opacity: .85; }
-  textarea {
-    width: 100%; min-height: 180px; border: 1px solid var(--line); border-radius: 10px;
-    padding: 10px; font-size: 15px; font-family: inherit; resize: vertical; background: #fffdf9;
-  }
-  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-  .opt label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
-  .opt select, .opt input[type=range] { width: 100%; }
-  .chk { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; }
-  .count { color: var(--muted); font-size: 13px; margin-top: 6px; }
-  .ttsState { font-size: 13px; margin-bottom: 12px; }
-  .ttsState.bad { color: #c0392b; }
-  .ttsState.ok { color: var(--ok); }
-  .hidden { display: none !important; }
-  /* dictation view */
-  #dvProgress { text-align: center; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
-  #dvBig { text-align: center; font-size: 44px; font-weight: 700; color: var(--accent); margin: 8px 0; }
-  #dvHint { text-align: center; color: var(--muted); font-size: 15px; min-height: 24px; margin-bottom: 16px; }
-  .ctrls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .ctrls .btn { margin-bottom: 0; padding: 11px 0; font-size: 14px; }
-  .paper {
-    height: 130px; border-bottom: 1px solid #ccc; background: repeating-linear-gradient(
-      #fffdf9, #fffdf9 27px, #efe9df 27px, #efe9df 28px);
-    border-radius: 10px; margin-bottom: 14px;
-  }
-  /* result view */
-  .item { display: flex; align-items: baseline; gap: 8px; padding: 7px 2px; border-bottom: 1px dashed var(--line); }
-  .item .en { font-weight: 600; flex: 1; }
-  .item .zh { color: var(--muted); font-size: 13px; }
-  .item .re { background: none; border: 0; color: var(--accent); font-size: 13px; padding: 2px 6px; }
-  .item.ok { background: #eef8f2; border-radius: 6px; }
-  .item.wrong { background: #fdf0ee; border-radius: 6px; }
-  .item .mark { border: 0; border-radius: 8px; padding: 4px 8px; font-size: 12px; margin-left: 2px; cursor: pointer; }
-  .item .mark.okbtn { background: #e3f3ea; color: #2f7a56; }
-  .item .mark.wrongbtn { background: #fae6e2; color: #b04135; }
-  .item .mark.sel { outline: 2px solid currentColor; font-weight: 700; }
-  /* 分类记录 */
-  .catSummary { display: flex; gap: 10px; margin-bottom: 10px; }
-  .catSummary div { flex: 1; background: var(--accent-soft); border-radius: 10px; padding: 10px; text-align: center; }
-  .catSummary b { display: block; font-size: 21px; color: var(--accent); }
-  .catSummary span { font-size: 12px; color: var(--muted); }
-  .catActions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .catActions .btn { margin-bottom: 4px; padding: 10px 0; font-size: 14px; }
-  .catGroup { margin-top: 10px; font-size: 12px; color: var(--muted); }
-  .chip { display: inline-block; background: #f1eee8; border-radius: 12px; padding: 3px 9px; margin: 4px 4px 0 0; font-size: 12px; }
-  .chip.w { background: #fae6e2; color: #b04135; }
-  /* loading overlay */
-  #overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 99;
-    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px;
-  }
-  #overlay .box { background: #fff; padding: 22px 30px; border-radius: 14px; text-align: center; }
-  #toast {
-    position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%);
-    background: rgba(40,40,40,.92); color: #fff; padding: 10px 18px; border-radius: 20px;
-    font-size: 14px; z-index: 100; display: none; max-width: 80%; text-align: center;
-  }
-  #preview { max-width: 100%; max-height: 140px; border-radius: 8px; display: none; margin-bottom: 10px; }
+:root{--blue:#2f7de0;--blue-l:#e9f1fd;--ink:#2c2a26;--muted:#8a857c;--line:#e8e5df;--card:#fff;--bg:#f5f6f8;--ok:#3f8f6b;--bad:#c0392b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:0 0 66px;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.5}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer}
+.topbar{background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px}
+.topbar h1{font-size:18px;margin:0;text-align:center;font-weight:600}
+.stats4,.stats3{display:flex;justify-content:space-around;text-align:center;margin-top:16px}
+.stats4 .s,.stats3 .s{flex:1}
+.stats4 .s b,.stats3 .s b{display:block;font-size:22px;font-weight:700}
+.stats4 .s span,.stats3 .s span{font-size:11px;opacity:.85}
+.searchbar{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.2);border-radius:20px;padding:9px 14px;margin-top:16px;font-size:13px}
+.searchbar input{background:none;border:0;outline:0;color:#fff;flex:1;font-size:13px}
+.searchbar input::placeholder{color:rgba(255,255,255,.75)}
+.wrap{padding:14px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 1px 6px rgba(0,0,0,.04)}
+.card h2{font-size:16px;margin:0 0 10px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:600;margin-bottom:10px}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.light{background:var(--blue-l);color:var(--blue)}
+.btn.ghost{background:#f3f4f6;color:var(--muted)}
+.btn:active{opacity:.85}
+.quick-input{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px;font-size:15px;outline:0}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tile{background:#fff;border-radius:14px;padding:18px 12px;text-align:center;box-shadow:0 1px 6px rgba(0,0,0,.04)}
+.tile .ico{font-size:30px;display:block;margin-bottom:8px}
+.tile span{font-size:14px;font-weight:600}
+.tile:active{background:var(--blue-l)}
+.howto{text-align:center;color:var(--muted);font-size:13px;margin:18px 0 12px}
+.pill{display:block;width:60%;margin:0 auto 10px;background:var(--blue-l);color:var(--blue);border:0;border-radius:20px;padding:10px;font-size:14px;font-weight:600}
+.task-card{border-radius:14px;padding:14px;margin-bottom:12px;position:relative;overflow:hidden;color:#fff}
+.task-card.c1{background:linear-gradient(135deg,#4aa3e8,#2f7de0)}
+.task-card.c2{background:linear-gradient(135deg,#f7c04a,#ef9c1c)}
+.task-card.c3{background:linear-gradient(135deg,#57c08a,#2f9d68)}
+.task-card h3{margin:0 0 6px;font-size:16px}
+.task-card p{margin:0;font-size:12px;opacity:.9}
+.task-card .badge{position:absolute;right:10px;top:10px;background:rgba(0,0,0,.25);border-radius:10px;padding:3px 8px;font-size:12px}
+.task-card .foot{display:flex;justify-content:space-between;margin-top:10px;font-size:12px}
+.picker{display:flex;background:#fff;min-height:calc(100vh - 66px)}
+.side{width:74px;flex:none;background:#fafbfc;border-right:1px solid var(--line);overflow-y:auto;max-height:calc(100vh - 66px)}
+.side>div:not(.tabs){padding:11px 6px;text-align:center;font-size:13px;color:var(--muted)}
+.side>div.on{color:var(--blue);font-weight:700;background:#fff;border-left:3px solid var(--blue)}
+.tabs{display:flex;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+.side .tabs button{flex:1;border:0;background:none;padding:12px 0;font-size:13px;color:var(--muted)}
+.side .tabs button.on{color:var(--blue);font-weight:700;border-bottom:2px solid var(--blue)}
+.main{flex:1;padding:12px;overflow-y:auto;max-height:calc(100vh - 66px)}
+.main .hint{font-size:12px;color:var(--muted);margin-bottom:10px}
+.unit{background:linear-gradient(120deg,#eef4ff,#dceaff);border-radius:12px;padding:12px;margin-bottom:10px}
+.unit h4{margin:0 0 4px;font-size:14px;color:#1f4f8f}
+.unit p{margin:0;font-size:12px;color:#3f6da8}
+.item{display:flex;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px dashed var(--line)}
+.item .en{font-weight:600;flex:1}
+.item .zh{color:var(--muted);font-size:13px}
+.item .mini{background:none;border:0;color:var(--blue);font-size:12px;padding:2px 5px}
+.item.ok{background:#eef8f2;border-radius:6px}
+.item.wrong{background:#fdf0ee;border-radius:6px}
+.mark{border:0;border-radius:8px;padding:5px 8px;font-size:12px}
+.mark.okbtn{background:#e3f3ea;color:#2f7a56}
+.mark.wrongbtn{background:#fae6e2;color:#b04135}
+.mark.sel{outline:2px solid currentColor;font-weight:700}
+.mark.fav{background:#fff4dc;color:#c8871a}
+#dvBig{text-align:center;font-size:46px;font-weight:700;color:var(--blue);margin:10px 0}
+#dvHint{text-align:center;color:var(--muted);min-height:22px;margin-bottom:14px}
+.paper{height:120px;border-bottom:1px solid #ccc;border-radius:8px;background:repeating-linear-gradient(#fffdf9,#fffdf9 27px,#efe9df 27px,#efe9df 28px);margin-bottom:14px}
+.ctrls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ctrls .btn{margin:0;padding:11px 0;font-size:13px}
+.me-head{display:flex;align-items:center;gap:14px}
+.avatar{width:56px;height:56px;border-radius:50%;background:#c0392b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.me-name{font-size:18px;font-weight:700}
+.vip{display:inline-block;background:#f7c04a;color:#7a5200;border-radius:8px;padding:2px 8px;font-size:11px;margin-top:4px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:15px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.row:last-child{border-bottom:0}
+.row .val{color:var(--muted);font-size:13px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;height:60px;background:#fff;border-top:1px solid var(--line);display:flex;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+.tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+.tabbar div .ti{font-size:22px;line-height:1}
+.tabbar div.on{color:var(--blue)}
+.subbar{display:flex;align-items:center;padding:calc(env(safe-area-inset-top) + 12px) 14px 12px;background:var(--blue);color:#fff}
+.subbar .back{font-size:24px;width:30px}
+.subbar h1{font-size:17px;flex:1;text-align:center;margin:0;font-weight:600}
+.subbar .sp{width:40px;text-align:right;font-size:12px}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99;display:flex;align-items:center;justify-content:center}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:rgba(40,40,40,.92);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;z-index:100;display:none;max-width:80%;text-align:center}
+.count{color:var(--muted);font-size:13px;margin-top:6px}
+textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px;font-family:inherit}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.opt select,.opt input[type=range]{width:100%}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
 </style>
 </head>
 <body>
-
-<!-- ========== 设置页 ========== -->
-<div id="setupView">
-  <h1>单词听写</h1>
-  <div class="sub">拍照识别手写单词 · 实时语音朗读</div>
-
-  <div class="card">
-    <h2>① 导入单词</h2>
-    <div id="ttsState" class="ttsState">正在初始化语音引擎…</div>
-    <button class="btn plain" onclick="document.getElementById('camInput').click()">拍照识别手写单词</button>
-    <button class="btn ghost" onclick="document.getElementById('galInput').click()">从相册选择图片识别</button>
-    <img id="preview" alt="">
+<div id="tabHome" class="page">
+  <div class="topbar"><h1>单词听写</h1>
+    <div class="stats4">
+      <div class="s"><b id="hStreak">0</b><span>连续打卡</span></div>
+      <div class="s"><b id="hToday">0</b><span>今日学习</span></div>
+      <div class="s"><b id="hAcc">--</b><span>正确率</span></div>
+      <div class="s"><b>EN</b><span>英语</span></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="card">
+      <input id="quickInput" class="quick-input" placeholder="请输入要听写的单词（空格分隔）">
+      <button class="btn primary" style="margin-top:10px" onclick="startQuickDictation()">听写这些单词</button>
+      <div id="ttsState" style="font-size:12px;color:var(--muted);margin-top:6px">正在初始化语音引擎…</div>
+    </div>
+    <div class="grid4">
+      <div class="tile" onclick="showPage('viewPlaza')"><span class="ico">📋</span><span>任务广场</span></div>
+      <div class="tile" onclick="showPage('viewOcrEdit')"><span class="ico">📷</span><span>拍照取词</span></div>
+      <div class="tile" onclick="showPage('viewTextbook')"><span class="ico">📖</span><span>教材选词</span></div>
+      <div class="tile" onclick="showPage('viewExam')"><span class="ico">🎓</span><span>英语考级</span></div>
+    </div>
+    <div class="howto">如何完成听写？</div>
+    <button class="pill" onclick="toast('推荐给好友功能')">推荐给好友</button>
+    <button class="pill" onclick="toast('听写排行榜功能')">听写排行榜</button>
     <input type="file" id="camInput" accept="image/*" capture="environment" class="hidden">
     <input type="file" id="galInput" accept="image/*" class="hidden">
-    <p style="font-size:13px;color:var(--muted);margin:8px 0 10px">或直接在下面编辑词表（每行一个：单词 中文，中文可省略）</p>
-    <textarea id="wordList" spellcheck="false" placeholder="humorous 幽默的&#10;person 人&#10;…"></textarea>
-    <div class="count" id="wordCount">已载入 0 个单词</div>
+    <img id="preview" alt="" style="display:none;max-width:100%;max-height:120px;border-radius:8px;margin-top:10px">
   </div>
+</div>
 
-  <div class="card">
-    <h2>② 听写设置</h2>
+<div id="tabRecord" class="page hidden">
+  <div class="topbar"><h1>记录</h1>
+    <div class="stats3">
+      <div class="s"><b id="rCorrect">0</b><span>累计正确</span></div>
+      <div class="s"><b id="rWrong">0</b><span>错题</span></div>
+      <div class="s"><b id="rFav">0</b><span>收藏</span></div>
+    </div>
+    <div class="searchbar"><span>🔍</span><input id="recordSearch" placeholder="按任务单名称或单词搜索" oninput="renderRecords()"></div>
+  </div>
+  <div class="wrap">
+    <div class="card"><h2>任务进度</h2><div id="recordTasks"></div></div>
+    <div class="card"><h2>最近听写</h2><div id="recordRecent"></div></div>
+  </div>
+</div>
+
+<div id="tabMine" class="page hidden">
+  <div class="topbar"><h1>我的</h1><div style="height:52px"></div></div>
+  <div class="wrap">
+    <div class="card"><div class="me-head"><div class="avatar">HO</div><div><div class="me-name">HO₂</div><span class="vip">单词听写 · 本地版</span></div></div></div>
+    <div class="card">
+      <div class="row" onclick="showPage('viewMyTasks')"><span>我的任务单</span><span class="val">›</span></div>
+      <div class="row" onclick="showPage('viewMyWords')"><span>我的词汇</span><span class="val">›</span></div>
+      <div class="row" onclick="toast('拍照清晰、单词分行即可准确识别')"><span>常见问题</span><span class="val">›</span></div>
+      <div class="row" onclick="toast('绑定微信小程序功能')"><span>绑定微信小程序</span><span class="val">›</span></div>
+    </div>
+    <div class="card">
+      <div class="row" onclick="showPage('viewSettings')"><span>听写设置</span><span class="val" id="mLang">英语 ›</span></div>
+      <div class="row" onclick="showPage('viewSettings')"><span>系统设置</span><span class="val" id="mUiLang">简体中文 ›</span></div>
+      <div class="row" onclick="toast('更多设置功能')"><span>更多设置</span><span class="val">›</span></div>
+    </div>
+    <div style="text-align:center;color:var(--muted);font-size:12px;padding:16px">单词听写 · AI听写，你的学习好帮手<br>Version 1.3</div>
+  </div>
+</div>
+
+<div id="viewPlaza" class="page hidden">
+  <div class="subbar"><span class="back" onclick="backHome()">‹</span><h1>任务广场</h1><span class="sp">任务</span></div>
+  <div class="wrap"><div id="plazaList"></div></div>
+</div>
+
+<div id="viewTextbook" class="page hidden">
+  <div class="subbar"><span class="back" onclick="backHome()">‹</span><h1>教材选词</h1><span class="sp">更换教材</span></div>
+  <div class="picker">
+    <div class="side"><div class="tabs"><button class="on" data-lv="primary" onclick="setTextbookLevel('primary')">小学</button><button data-lv="junior" onclick="setTextbookLevel('junior')">初中</button><button data-lv="senior" onclick="setTextbookLevel('senior')">高中</button></div><div id="tbGrades"></div></div>
+    <div class="main"><div class="hint" id="tbHint"></div><div id="tbUnits"></div></div>
+  </div>
+</div>
+
+<div id="viewExam" class="page hidden">
+  <div class="subbar"><span class="back" onclick="backHome()">‹</span><h1>英语考级</h1><span class="sp">反馈</span></div>
+  <div class="picker">
+    <div class="side"><div class="tabs"><button class="on" data-ex="cet4" onclick="setExam('cet4')">四级</button><button data-ex="cet6" onclick="setExam('cet6')">六级</button><button data-ex="ket" onclick="setExam('ket')">KET</button><button data-ex="pet" onclick="setExam('pet')">PET</button></div><div id="exLetters"></div></div>
+    <div class="main"><div class="hint" id="exHint"></div><div id="exGroups"></div></div>
+  </div>
+</div>
+
+<div id="viewMyTasks" class="page hidden">
+  <div class="subbar"><span class="back" onclick="showPage('tabMine')">‹</span><h1>我的任务单</h1><span class="sp"></span></div>
+  <div class="wrap"><div id="myTaskList"></div></div>
+</div>
+<div id="viewMyWords" class="page hidden">
+  <div class="subbar"><span class="back" onclick="showPage('tabMine')">‹</span><h1>我的词汇</h1><span class="sp"></span></div>
+  <div class="wrap">
+    <div class="card"><h2>已听写ok（<span id="mwOk">0</span>）</h2><div id="mwOkList"></div></div>
+    <div class="card"><h2>错误（<span id="mwWrong">0</span>）</h2><div id="mwWrongList"></div></div>
+    <div class="card"><h2>收藏（<span id="mwFav">0</span>）</h2><div id="mwFavList"></div></div>
+  </div>
+</div>
+
+<div id="viewSettings" class="page hidden">
+  <div class="subbar"><span class="back" onclick="showPage('tabMine')">‹</span><h1>听写设置</h1><span class="sp"></span></div>
+  <div class="wrap"><div class="card"><h2>听写设置</h2>
     <div class="opts">
-      <div class="opt">
-        <label>每个单词朗读次数</label>
-        <select id="optRepeat"><option>1</option><option selected>2</option><option>3</option></select>
-      </div>
-      <div class="opt">
-        <label>书写间隔（秒）</label>
-        <select id="optGap"><option>3</option><option selected>5</option><option>8</option><option>10</option></select>
-      </div>
-      <div class="opt">
-        <label>朗读语速</label>
-        <input type="range" id="optRate" min="0.5" max="1.5" step="0.1" value="1">
-      </div>
-      <div class="opt">
-        <label>&nbsp;</label>
-        <div class="chk"><input type="checkbox" id="optNumber" checked><span>先报词序编号</span></div>
-        <div class="chk"><input type="checkbox" id="optZh"><span>显示中文提示</span></div>
-      </div>
+      <div class="opt"><label>朗读次数</label><select id="optRepeat"><option>1</option><option selected>2</option><option>3</option></select></div>
+      <div class="opt"><label>书写间隔（秒）</label><select id="optGap"><option>3</option><option selected>5</option><option>8</option><option>10</option></select></div>
+      <div class="opt"><label>语速</label><input type="range" id="optRate" min="0.5" max="1.5" step="0.1" value="1"></div>
+      <div class="opt"><label>听写语言</label><select id="optLang"><option>英语</option></select></div>
     </div>
-  </div>
-
-  <div class="card">
-    <h2>③ 分类记录</h2>
-    <div class="catSummary">
-      <div><b id="okCount">0</b><span>已听写ok</span></div>
-      <div><b id="wrongCount">0</b><span>错误</span></div>
-    </div>
-    <div class="catActions">
-      <button class="btn plain" onclick="dictateCategory('wrong')">只听写错误词</button>
-      <button class="btn ghost" onclick="clearRecords()">清空记录</button>
-    </div>
-    <div id="catLists"></div>
-  </div>
-
-  <button class="btn primary" onclick="startDictation()">开始听写</button>
+    <div class="chk"><input type="checkbox" id="optNumber" checked><span>先报词序编号</span></div>
+    <div class="chk"><input type="checkbox" id="optZh"><span>显示中文提示</span></div>
+    <div class="chk"><input type="checkbox" id="optUiZh" checked><span>界面语言：简体中文</span></div>
+    <button class="btn primary" style="margin-top:14px" onclick="saveSettings()">保存设置</button>
+  </div></div>
 </div>
 
-<!-- ========== 听写页 ========== -->
-<div id="dictView" class="hidden">
-  <div id="dvProgress">1 / 10</div>
-  <div id="dvBig">🔊</div>
-  <div id="dvHint"></div>
-  <div class="paper"></div>
-  <div class="ctrls">
-    <button class="btn plain" onclick="prevWord()">上一词</button>
-    <button class="btn plain" onclick="replayWord()">重读</button>
-    <button class="btn plain" onclick="nextWord(true)">下一词</button>
-    <button class="btn ghost" onclick="stopDictation()">停止</button>
+<div id="viewOcrEdit" class="page hidden">
+  <div class="subbar"><span class="back" onclick="backHome()">‹</span><h1>拍照取词</h1><span class="sp" onclick="document.getElementById('galInput').click()">相册</span></div>
+  <div class="wrap"><div class="card">
+    <button class="btn light" onclick="document.getElementById('camInput').click()">拍照识别手写单词</button>
+    <button class="btn ghost" onclick="document.getElementById('galInput').click()">从相册选择</button>
+    <p style="font-size:13px;color:var(--muted)">识别后可手动校对，每行一个：单词 中文（中文可省略）</p>
+    <textarea id="wordList" spellcheck="false"></textarea>
+    <div class="count" id="wordCount">已载入 0 个单词</div>
+    <button class="btn primary" style="margin-top:10px" onclick="startDictationFromEdit()">开始听写</button>
+  </div></div>
+</div>
+
+<div id="dictView" class="page hidden">
+  <div class="subbar"><span class="back" onclick="stopDictation()">‹</span><h1>听写中</h1><span class="sp" id="dvProgress">1 / 10</span></div>
+  <div class="wrap">
+    <div id="dvBig">🔊</div><div id="dvHint"></div><div class="paper"></div>
+    <div class="ctrls">
+      <button class="btn light" onclick="prevWord()">上一词</button>
+      <button class="btn light" onclick="replayWord()">重读</button>
+      <button class="btn light" onclick="nextWord(true)">下一词</button>
+      <button class="btn ghost" onclick="stopDictation()">停止</button>
+    </div>
+  </div>
+</div>
+
+<div id="resultView" class="page hidden">
+  <div class="subbar"><span class="back" onclick="backHome()">‹</span><h1>核对</h1><span class="sp">✓/✗</span></div>
+  <div class="wrap">
+    <div class="card"><div style="font-size:13px;color:var(--muted);margin-bottom:8px">点单词重听 · ✓/✗ 归类保存 · ☆ 收藏</div><div id="resultList"></div></div>
+    <button class="btn light" onclick="dictateWrongOfTask()">只听写本次错误词</button>
+    <button class="btn primary" onclick="backHome()">完成</button>
   </div>
 </div>
 
-<!-- ========== 结果页 ========== -->
-<div id="resultView" class="hidden">
-  <h1>听写完成</h1>
-  <div class="sub">点击单词重听发音 · 点 ✓/✗ 归类并自动保存</div>
-  <div class="card" id="resultList"></div>
-  <button class="btn plain" onclick="showView('setupView')">返回编辑词表</button>
-</div>
-
-<div id="overlay" class="hidden">
-  <div class="box" id="overlayText">正在识别手写单词…</div>
-</div>
+<div id="overlay" class="hidden"><div style="background:#fff;padding:22px 30px;border-radius:14px" id="overlayText">正在识别手写单词…</div></div>
 <div id="toast"></div>
-
+<div class="tabbar" id="tabbar">
+  <div class="on" data-tab="tabHome" onclick="switchTab('tabHome')"><span class="ti">🔤</span><span>取词</span></div>
+  <div data-tab="tabRecord" onclick="switchTab('tabRecord')"><span class="ti">📋</span><span>记录</span></div>
+  <div data-tab="tabMine" onclick="switchTab('tabMine')"><span class="ti">👤</span><span>我的</span></div>
+</div>
 <script>
-const DEFAULT_WORDS =
-`humorous 幽默的
-person 人
-thought 想法
-harmed 伤害
-active 活跃的
-believe 相信
-secret 秘密
-height 身高
-second 秒
-test 测验
-however 然而
-scared 害怕的
-attack 攻击
-brave 勇敢的
-patient 有耐心的
-thoughtful 体贴的
-plastic 塑料
-cheap 便宜的
-environment 环境
-foreign 外国的
-language 语言
-French 法语
-German 德语
-earthquake 地震
-offer 提供
-programme 计划
-attention 注意
-aware 意识到的
-importance 重要性
-Japanese 日语
-develop 发展
-pizza 比萨`;
+const BANK={"textbook":{"primary":{"label":"人教版PEP(三起)","grades":{"三年级上册":[["unit1 Making friends",[{"en":"humorous","zh":"幽默的"},{"en":"person","zh":"人"},{"en":"thought","zh":"想法"},{"en":"harmed","zh":"伤害"},{"en":"active","zh":"活跃的"},{"en":"believe","zh":"相信"},{"en":"secret","zh":"秘密"},{"en":"height","zh":"身高"},{"en":"second","zh":"秒"},{"en":"test","zh":"测验"}]],["unit2 Different families",[{"en":"however","zh":"然而"},{"en":"scared","zh":"害怕的"},{"en":"attack","zh":"攻击"},{"en":"brave","zh":"勇敢的"},{"en":"patient","zh":"有耐心的"},{"en":"thoughtful","zh":"体贴的"},{"en":"plastic","zh":"塑料"},{"en":"cheap","zh":"便宜的"},{"en":"environment","zh":"环境"},{"en":"foreign","zh":"外国的"}]],["unit3 Amazing animals",[{"en":"language","zh":"语言"},{"en":"earthquake","zh":"地震"},{"en":"offer","zh":"提供"},{"en":"programme","zh":"计划"},{"en":"attention","zh":"注意"},{"en":"aware","zh":"意识到的"},{"en":"importance","zh":"重要性"},{"en":"develop","zh":"发展"},{"en":"pizza","zh":"比萨"},{"en":"ability","zh":"能力"}]],["unit4 Plants",[{"en":"abroad","zh":"国外"},{"en":"accept","zh":"接受"},{"en":"achieve","zh":"达到"},{"en":"advice","zh":"建议"},{"en":"afraid","zh":"害怕的"},{"en":"agree","zh":"同意"},{"en":"allow","zh":"允许"},{"en":"almost","zh":"几乎"},{"en":"already","zh":"已经"},{"en":"animal","zh":"动物"}]],["unit5 The colourful world",[{"en":"answer","zh":"回答"},{"en":"appear","zh":"出现"},{"en":"army","zh":"军队"},{"en":"around","zh":"周围"},{"en":"arrive","zh":"到达"},{"en":"article","zh":"文章"},{"en":"artist","zh":"艺术家"},{"en":"attend","zh":"参加"},{"en":"avoid","zh":"避免"},{"en":"awake","zh":"醒着的"}]]],"三年级下册":[["unit1 My school",[{"en":"balance","zh":"平衡"},{"en":"barrier","zh":"障碍"},{"en":"behave","zh":"表现"},{"en":"benefit","zh":"益处"},{"en":"blend","zh":"混合"},{"en":"brief","zh":"简短的"},{"en":"budget","zh":"预算"},{"en":"calculate","zh":"计算"},{"en":"campaign","zh":"运动"},{"en":"cancel","zh":"取消"}]],["unit2 My school",[{"en":"capable","zh":"有能力的"},{"en":"capacity","zh":"能力"},{"en":"career","zh":"事业"},{"en":"casual","zh":"随意的"},{"en":"category","zh":"类别"},{"en":"caution","zh":"谨慎"},{"en":"challenge","zh":"挑战"},{"en":"characteristic","zh":"特征"},{"en":"cheat","zh":"欺骗"},{"en":"chemistry","zh":"化学"}]],["unit3 My school",[{"en":"circumstance","zh":"环境"},{"en":"claim","zh":"声称"},{"en":"classify","zh":"分类"},{"en":"client","zh":"客户"},{"en":"climate","zh":"气候"},{"en":"colleague","zh":"同事"},{"en":"combine","zh":"结合"},{"en":"comfort","zh":"舒适"},{"en":"command","zh":"命令"},{"en":"commit","zh":"承诺"}]]],"四年级上册":[["unit1 My classroom",[{"en":"committee","zh":"委员会"},{"en":"common","zh":"常见的"},{"en":"communicate","zh":"沟通"},{"en":"compare","zh":"比较"},{"en":"compete","zh":"竞争"},{"en":"complain","zh":"抱怨"},{"en":"complete","zh":"完成"},{"en":"complex","zh":"复杂的"},{"en":"component","zh":"组成部分"},{"en":"compose","zh":"组成"}]],["unit2 My classroom",[{"en":"concentrate","zh":"集中"},{"en":"concept","zh":"概念"},{"en":"concern","zh":"关心"},{"en":"conduct","zh":"实施"},{"en":"confidence","zh":"信心"},{"en":"confirm","zh":"确认"},{"en":"conflict","zh":"冲突"},{"en":"confuse","zh":"困惑"},{"en":"consider","zh":"考虑"},{"en":"consistent","zh":"一贯地"}]],["unit3 My classroom",[{"en":"constant","zh":"持续的"},{"en":"construct","zh":"建造"},{"en":"consult","zh":"咨询"},{"en":"consume","zh":"消耗"},{"en":"contain","zh":"包含"},{"en":"contest","zh":"竞赛"},{"en":"context","zh":"上下文"},{"en":"continue","zh":"继续"},{"en":"contract","zh":"合同"},{"en":"contrast","zh":"对比"}]]],"四年级下册":[["unit1 My neighbourhood",[{"en":"contribute","zh":"贡献"},{"en":"convince","zh":"说服"},{"en":"cooperate","zh":"合作"},{"en":"coordinate","zh":"协调"},{"en":"create","zh":"创造"},{"en":"creative","zh":"有创造力的"},{"en":"critical","zh":"批判的"},{"en":"culture","zh":"文化"},{"en":"curious","zh":"好奇的"},{"en":"current","zh":"当前的"}]]],"五年级上册":[["unit1 What is he like",[{"en":"decade","zh":"十年"},{"en":"decide","zh":"决定"},{"en":"declare","zh":"宣布"},{"en":"decline","zh":"下降"},{"en":"decorate","zh":"装饰"},{"en":"decrease","zh":"减少"},{"en":"defeat","zh":"击败"},{"en":"defend","zh":"防卫"},{"en":"define","zh":"定义"},{"en":"degree","zh":"程度"}]]],"五年级下册":[["unit1 My day",[{"en":"delay","zh":"延迟"},{"en":"deliver","zh":"递送"},{"en":"demand","zh":"要求"},{"en":"deny","zh":"否认"},{"en":"depend","zh":"依靠"},{"en":"depth","zh":"深度"},{"en":"describe","zh":"描述"},{"en":"deserve","zh":"应得"},{"en":"design","zh":"设计"},{"en":"desire","zh":"渴望"}]]],"六年级上册":[["unit1 How can I get there",[{"en":"despite","zh":"尽管"},{"en":"destroy","zh":"破坏"},{"en":"detail","zh":"细节"},{"en":"detect","zh":"察觉"},{"en":"determine","zh":"决定"},{"en":"device","zh":"设备"},{"en":"devote","zh":"奉献"},{"en":"dialogue","zh":"对话"},{"en":"differ","zh":"不同"},{"en":"digest","zh":"消化"}]]],"六年级下册":[["unit1 How tall are you",[{"en":"digital","zh":"数字的"},{"en":"dignity","zh":"尊严"},{"en":"dilemma","zh":"困境"},{"en":"diligent","zh":"勤奋的"},{"en":"dimension","zh":"维度"},{"en":"diminish","zh":"减少"},{"en":"direct","zh":"直接的"},{"en":"disaster","zh":"灾难"},{"en":"discard","zh":"丢弃"},{"en":"discover","zh":"发现"}]]]}},"junior":{"label":"人教版Go for it","grades":{"七年级上册":[["Unit1 My name is Gina",[{"en":"disease","zh":"疾病"},{"en":"dishonest","zh":"不诚实的"},{"en":"dismiss","zh":"解雇"},{"en":"disorder","zh":"混乱"},{"en":"display","zh":"展示"},{"en":"dispute","zh":"争论"},{"en":"dissolve","zh":"溶解"},{"en":"distance","zh":"距离"},{"en":"distinct","zh":"明显的"},{"en":"distribute","zh":"分配"}]],["Unit2 This is my sister",[{"en":"district","zh":"地区"},{"en":"disturb","zh":"打扰"},{"en":"diverse","zh":"多样的"},{"en":"divide","zh":"分割"},{"en":"divorce","zh":"离婚"},{"en":"domestic","zh":"国内的"},{"en":"dominant","zh":"占主导的"},{"en":"doubt","zh":"怀疑"},{"en":"draft","zh":"草稿"},{"en":"dramatic","zh":"戏剧性的"}]]],"七年级下册":[["Unit1 Can you play the guitar",[{"en":"duration","zh":"持续"},{"en":"dynamic","zh":"动态的"},{"en":"eager","zh":"渴望的"},{"en":"earn","zh":"赚取"},{"en":"echo","zh":"回声"},{"en":"economy","zh":"经济"},{"en":"edge","zh":"边缘"},{"en":"educate","zh":"教育"},{"en":"effect","zh":"效果"},{"en":"efficient","zh":"高效的"}]]],"八年级上册":[["Unit1 Where did you go",[{"en":"effort","zh":"努力"},{"en":"elbow","zh":"肘"},{"en":"electric","zh":"电的"},{"en":"elegant","zh":"优雅的"},{"en":"element","zh":"元素"},{"en":"eliminate","zh":"消除"},{"en":"embrace","zh":"拥抱"},{"en":"emerge","zh":"出现"},{"en":"emotion","zh":"情感"},{"en":"employ","zh":"雇佣"}]]],"八年级下册":[["Unit1 What is the matter",[{"en":"enable","zh":"使能够"},{"en":"encounter","zh":"遭遇"},{"en":"encourage","zh":"鼓励"},{"en":"endless","zh":"无止境的"},{"en":"endure","zh":"忍耐"},{"en":"energy","zh":"能量"},{"en":"enforce","zh":"执行"},{"en":"engage","zh":"参与"},{"en":"enhance","zh":"提高"},{"en":"enjoy","zh":"享受"}]]],"九年级全一册":[["Unit1 How can we become good learners",[{"en":"enlarge","zh":"扩大"},{"en":"ensure","zh":"确保"},{"en":"enterprise","zh":"企业"},{"en":"entertain","zh":"娱乐"},{"en":"enthusiastic","zh":"热情的"},{"en":"entire","zh":"整个的"},{"en":"entry","zh":"入口"},{"en":"equal","zh":"平等的"},{"en":"equip","zh":"装备"},{"en":"erase","zh":"擦除"}]]]}},"senior":{"label":"人教版高中英语","grades":{"必修一":[["Unit1 Teenage life",[{"en":"escape","zh":"逃跑"},{"en":"especially","zh":"尤其"},{"en":"essential","zh":"必要的"},{"en":"establish","zh":"建立"},{"en":"estimate","zh":"估计"},{"en":"evaluate","zh":"评价"},{"en":"evidence","zh":"证据"},{"en":"evident","zh":"明显的"},{"en":"exaggerate","zh":"夸张"},{"en":"exceed","zh":"超过"}]],["Unit2 Travelling around",[{"en":"excel","zh":"擅长"},{"en":"exclude","zh":"排除"},{"en":"excuse","zh":"借口"},{"en":"execute","zh":"执行"},{"en":"exhaust","zh":"耗尽"},{"en":"exhibit","zh":"展览"},{"en":"exist","zh":"存在"},{"en":"expand","zh":"扩张"},{"en":"expect","zh":"期望"},{"en":"expense","zh":"费用"}]]],"必修二":[["Unit1 Cultural heritage",[{"en":"experiment","zh":"实验"},{"en":"expertise","zh":"专业知识"},{"en":"explain","zh":"解释"},{"en":"explode","zh":"爆炸"},{"en":"exploit","zh":"利用"},{"en":"explore","zh":"探索"},{"en":"expose","zh":"暴露"},{"en":"extend","zh":"延长"},{"en":"extensive","zh":"广泛的"},{"en":"external","zh":"外部的"}]]],"必修三":[["Unit1 Festivals and celebrations",[{"en":"extra","zh":"额外的"},{"en":"extraordinary","zh":"非凡的"},{"en":"extreme","zh":"极端的"},{"en":"facility","zh":"设施"},{"en":"factor","zh":"因素"},{"en":"fade","zh":"褪色"},{"en":"faith","zh":"信念"},{"en":"fame","zh":"名声"},{"en":"fashion","zh":"时尚"},{"en":"fatal","zh":"致命的"}]]],"选择性必修一":[["Unit1 People of achievement",[{"en":"fatigue","zh":"疲劳"},{"en":"favor","zh":"喜爱"},{"en":"feature","zh":"特征"},{"en":"fee","zh":"费用"},{"en":"fertile","zh":"肥沃的"},{"en":"fiction","zh":"小说"},{"en":"field","zh":"领域"},{"en":"fierce","zh":"凶猛的"},{"en":"figure","zh":"数字"},{"en":"filter","zh":"过滤"}]]]}}},"exam":{"cet4":{"label":"大学英语四级词汇(2016)","groups":[["H [1-30]",[{"en":"humorous","zh":"幽默的"},{"en":"person","zh":"人"},{"en":"thought","zh":"想法"},{"en":"harmed","zh":"伤害"},{"en":"active","zh":"活跃的"},{"en":"believe","zh":"相信"},{"en":"secret","zh":"秘密"},{"en":"height","zh":"身高"},{"en":"second","zh":"秒"},{"en":"test","zh":"测验"},{"en":"however","zh":"然而"},{"en":"scared","zh":"害怕的"},{"en":"attack","zh":"攻击"},{"en":"brave","zh":"勇敢的"},{"en":"patient","zh":"有耐心的"},{"en":"thoughtful","zh":"体贴的"},{"en":"plastic","zh":"塑料"},{"en":"cheap","zh":"便宜的"},{"en":"environment","zh":"环境"},{"en":"foreign","zh":"外国的"},{"en":"language","zh":"语言"},{"en":"earthquake","zh":"地震"},{"en":"offer","zh":"提供"},{"en":"programme","zh":"计划"},{"en":"attention","zh":"注意"},{"en":"aware","zh":"意识到的"},{"en":"importance","zh":"重要性"},{"en":"develop","zh":"发展"},{"en":"pizza","zh":"比萨"},{"en":"ability","zh":"能力"}]],["A [31-60]",[{"en":"abroad","zh":"国外"},{"en":"accept","zh":"接受"},{"en":"achieve","zh":"达到"},{"en":"advice","zh":"建议"},{"en":"afraid","zh":"害怕的"},{"en":"agree","zh":"同意"},{"en":"allow","zh":"允许"},{"en":"almost","zh":"几乎"},{"en":"already","zh":"已经"},{"en":"animal","zh":"动物"},{"en":"answer","zh":"回答"},{"en":"appear","zh":"出现"},{"en":"army","zh":"军队"},{"en":"around","zh":"周围"},{"en":"arrive","zh":"到达"},{"en":"article","zh":"文章"},{"en":"artist","zh":"艺术家"},{"en":"attend","zh":"参加"},{"en":"avoid","zh":"避免"},{"en":"awake","zh":"醒着的"},{"en":"balance","zh":"平衡"},{"en":"barrier","zh":"障碍"},{"en":"behave","zh":"表现"},{"en":"benefit","zh":"益处"},{"en":"blend","zh":"混合"},{"en":"brief","zh":"简短的"},{"en":"budget","zh":"预算"},{"en":"calculate","zh":"计算"},{"en":"campaign","zh":"运动"},{"en":"cancel","zh":"取消"}]],["C [61-90]",[{"en":"capable","zh":"有能力的"},{"en":"capacity","zh":"能力"},{"en":"career","zh":"事业"},{"en":"casual","zh":"随意的"},{"en":"category","zh":"类别"},{"en":"caution","zh":"谨慎"},{"en":"challenge","zh":"挑战"},{"en":"characteristic","zh":"特征"},{"en":"cheat","zh":"欺骗"},{"en":"chemistry","zh":"化学"},{"en":"circumstance","zh":"环境"},{"en":"claim","zh":"声称"},{"en":"classify","zh":"分类"},{"en":"client","zh":"客户"},{"en":"climate","zh":"气候"},{"en":"colleague","zh":"同事"},{"en":"combine","zh":"结合"},{"en":"comfort","zh":"舒适"},{"en":"command","zh":"命令"},{"en":"commit","zh":"承诺"},{"en":"committee","zh":"委员会"},{"en":"common","zh":"常见的"},{"en":"communicate","zh":"沟通"},{"en":"compare","zh":"比较"},{"en":"compete","zh":"竞争"},{"en":"complain","zh":"抱怨"},{"en":"complete","zh":"完成"},{"en":"complex","zh":"复杂的"},{"en":"component","zh":"组成部分"},{"en":"compose","zh":"组成"}]],["C [91-120]",[{"en":"concentrate","zh":"集中"},{"en":"concept","zh":"概念"},{"en":"concern","zh":"关心"},{"en":"conduct","zh":"实施"},{"en":"confidence","zh":"信心"},{"en":"confirm","zh":"确认"},{"en":"conflict","zh":"冲突"},{"en":"confuse","zh":"困惑"},{"en":"consider","zh":"考虑"},{"en":"consistent","zh":"一贯地"},{"en":"constant","zh":"持续的"},{"en":"construct","zh":"建造"},{"en":"consult","zh":"咨询"},{"en":"consume","zh":"消耗"},{"en":"contain","zh":"包含"},{"en":"contest","zh":"竞赛"},{"en":"context","zh":"上下文"},{"en":"continue","zh":"继续"},{"en":"contract","zh":"合同"},{"en":"contrast","zh":"对比"},{"en":"contribute","zh":"贡献"},{"en":"convince","zh":"说服"},{"en":"cooperate","zh":"合作"},{"en":"coordinate","zh":"协调"},{"en":"create","zh":"创造"},{"en":"creative","zh":"有创造力的"},{"en":"critical","zh":"批判的"},{"en":"culture","zh":"文化"},{"en":"curious","zh":"好奇的"},{"en":"current","zh":"当前的"}]],["D [121-150]",[{"en":"decade","zh":"十年"},{"en":"decide","zh":"决定"},{"en":"declare","zh":"宣布"},{"en":"decline","zh":"下降"},{"en":"decorate","zh":"装饰"},{"en":"decrease","zh":"减少"},{"en":"defeat","zh":"击败"},{"en":"defend","zh":"防卫"},{"en":"define","zh":"定义"},{"en":"degree","zh":"程度"},{"en":"delay","zh":"延迟"},{"en":"deliver","zh":"递送"},{"en":"demand","zh":"要求"},{"en":"deny","zh":"否认"},{"en":"depend","zh":"依靠"},{"en":"depth","zh":"深度"},{"en":"describe","zh":"描述"},{"en":"deserve","zh":"应得"},{"en":"design","zh":"设计"},{"en":"desire","zh":"渴望"},{"en":"despite","zh":"尽管"},{"en":"destroy","zh":"破坏"},{"en":"detail","zh":"细节"},{"en":"detect","zh":"察觉"},{"en":"determine","zh":"决定"},{"en":"device","zh":"设备"},{"en":"devote","zh":"奉献"},{"en":"dialogue","zh":"对话"},{"en":"differ","zh":"不同"},{"en":"digest","zh":"消化"}]],["D [151-180]",[{"en":"digital","zh":"数字的"},{"en":"dignity","zh":"尊严"},{"en":"dilemma","zh":"困境"},{"en":"diligent","zh":"勤奋的"},{"en":"dimension","zh":"维度"},{"en":"diminish","zh":"减少"},{"en":"direct","zh":"直接的"},{"en":"disaster","zh":"灾难"},{"en":"discard","zh":"丢弃"},{"en":"discover","zh":"发现"},{"en":"disease","zh":"疾病"},{"en":"dishonest","zh":"不诚实的"},{"en":"dismiss","zh":"解雇"},{"en":"disorder","zh":"混乱"},{"en":"display","zh":"展示"},{"en":"dispute","zh":"争论"},{"en":"dissolve","zh":"溶解"},{"en":"distance","zh":"距离"},{"en":"distinct","zh":"明显的"},{"en":"distribute","zh":"分配"},{"en":"district","zh":"地区"},{"en":"disturb","zh":"打扰"},{"en":"diverse","zh":"多样的"},{"en":"divide","zh":"分割"},{"en":"divorce","zh":"离婚"},{"en":"domestic","zh":"国内的"},{"en":"dominant","zh":"占主导的"},{"en":"doubt","zh":"怀疑"},{"en":"draft","zh":"草稿"},{"en":"dramatic","zh":"戏剧性的"}]],["D [181-210]",[{"en":"duration","zh":"持续"},{"en":"dynamic","zh":"动态的"},{"en":"eager","zh":"渴望的"},{"en":"earn","zh":"赚取"},{"en":"echo","zh":"回声"},{"en":"economy","zh":"经济"},{"en":"edge","zh":"边缘"},{"en":"educate","zh":"教育"},{"en":"effect","zh":"效果"},{"en":"efficient","zh":"高效的"},{"en":"effort","zh":"努力"},{"en":"elbow","zh":"肘"},{"en":"electric","zh":"电的"},{"en":"elegant","zh":"优雅的"},{"en":"element","zh":"元素"},{"en":"eliminate","zh":"消除"},{"en":"embrace","zh":"拥抱"},{"en":"emerge","zh":"出现"},{"en":"emotion","zh":"情感"},{"en":"employ","zh":"雇佣"},{"en":"enable","zh":"使能够"},{"en":"encounter","zh":"遭遇"},{"en":"encourage","zh":"鼓励"},{"en":"endless","zh":"无止境的"},{"en":"endure","zh":"忍耐"},{"en":"energy","zh":"能量"},{"en":"enforce","zh":"执行"},{"en":"engage","zh":"参与"},{"en":"enhance","zh":"提高"},{"en":"enjoy","zh":"享受"}]],["E [211-240]",[{"en":"enlarge","zh":"扩大"},{"en":"ensure","zh":"确保"},{"en":"enterprise","zh":"企业"},{"en":"entertain","zh":"娱乐"},{"en":"enthusiastic","zh":"热情的"},{"en":"entire","zh":"整个的"},{"en":"entry","zh":"入口"},{"en":"equal","zh":"平等的"},{"en":"equip","zh":"装备"},{"en":"erase","zh":"擦除"},{"en":"escape","zh":"逃跑"},{"en":"especially","zh":"尤其"},{"en":"essential","zh":"必要的"},{"en":"establish","zh":"建立"},{"en":"estimate","zh":"估计"},{"en":"evaluate","zh":"评价"},{"en":"evidence","zh":"证据"},{"en":"evident","zh":"明显的"},{"en":"exaggerate","zh":"夸张"},{"en":"exceed","zh":"超过"},{"en":"excel","zh":"擅长"},{"en":"exclude","zh":"排除"},{"en":"excuse","zh":"借口"},{"en":"execute","zh":"执行"},{"en":"exhaust","zh":"耗尽"},{"en":"exhibit","zh":"展览"},{"en":"exist","zh":"存在"},{"en":"expand","zh":"扩张"},{"en":"expect","zh":"期望"},{"en":"expense","zh":"费用"}]],["E [241-270]",[{"en":"experiment","zh":"实验"},{"en":"expertise","zh":"专业知识"},{"en":"explain","zh":"解释"},{"en":"explode","zh":"爆炸"},{"en":"exploit","zh":"利用"},{"en":"explore","zh":"探索"},{"en":"expose","zh":"暴露"},{"en":"extend","zh":"延长"},{"en":"extensive","zh":"广泛的"},{"en":"external","zh":"外部的"},{"en":"extra","zh":"额外的"},{"en":"extraordinary","zh":"非凡的"},{"en":"extreme","zh":"极端的"},{"en":"facility","zh":"设施"},{"en":"factor","zh":"因素"},{"en":"fade","zh":"褪色"},{"en":"faith","zh":"信念"},{"en":"fame","zh":"名声"},{"en":"fashion","zh":"时尚"},{"en":"fatal","zh":"致命的"},{"en":"fatigue","zh":"疲劳"},{"en":"favor","zh":"喜爱"},{"en":"feature","zh":"特征"},{"en":"fee","zh":"费用"},{"en":"fertile","zh":"肥沃的"},{"en":"fiction","zh":"小说"},{"en":"field","zh":"领域"},{"en":"fierce","zh":"凶猛的"},{"en":"figure","zh":"数字"},{"en":"filter","zh":"过滤"}]],["F [271-300]",[{"en":"finance","zh":"金融"},{"en":"finger","zh":"手指"},{"en":"firm","zh":"公司"},{"en":"flag","zh":"旗帜"},{"en":"flash","zh":"闪光"},{"en":"flavor","zh":"风味"},{"en":"flee","zh":"逃跑"},{"en":"flexible","zh":"灵活的"},{"en":"flood","zh":"洪水"},{"en":"flourish","zh":"繁荣"},{"en":"fluid","zh":"流体"},{"en":"focus","zh":"聚焦"},{"en":"foreshow","zh":"预示"},{"en":"formal","zh":"正式的"},{"en":"format","zh":"格式"},{"en":"former","zh":"先前的"},{"en":"fortune","zh":"财富"},{"en":"foundation","zh":"基础"},{"en":"fraction","zh":"分数"},{"en":"fragile","zh":"易碎的"},{"en":"frame","zh":"框架"},{"en":"freeze","zh":"冻结"},{"en":"frequent","zh":"频繁的"},{"en":"friction","zh":"摩擦"},{"en":"front","zh":"前面"},{"en":"frozen","zh":"冰冻的"},{"en":"function","zh":"功能"},{"en":"fund","zh":"资金"},{"en":"funeral","zh":"葬礼"},{"en":"furious","zh":"狂怒的"}]],["F [301-330]",[{"en":"furnish","zh":"布置"},{"en":"further","zh":"进一步"},{"en":"futility","zh":"徒劳"},{"en":"future","zh":"未来"},{"en":"gallery","zh":"画廊"},{"en":"gap","zh":"差距"},{"en":"garage","zh":"车库"},{"en":"gather","zh":"收集"},{"en":"general","zh":"普遍的"},{"en":"generate","zh":"产生"},{"en":"generous","zh":"慷慨的"},{"en":"genuine","zh":"真正的"},{"en":"gesture","zh":"手势"},{"en":"giant","zh":"巨大的"},{"en":"glance","zh":"一瞥"},{"en":"global","zh":"全球的"},{"en":"glory","zh":"荣耀"},{"en":"glow","zh":"发光"},{"en":"goal","zh":"目标"},{"en":"govern","zh":"管理"},{"en":"grace","zh":"优雅"},{"en":"grade","zh":"等级"},{"en":"graduate","zh":"毕业"},{"en":"grain","zh":"谷物"},{"en":"grand","zh":"宏伟的"},{"en":"grant","zh":"授予"},{"en":"graph","zh":"图表"},{"en":"grasp","zh":"抓住"},{"en":"grateful","zh":"感激的"},{"en":"greedy","zh":"贪婪的"}]],["G [331-360]",[{"en":"greet","zh":"问候"},{"en":"grip","zh":"紧握"},{"en":"growth","zh":"增长"},{"en":"guarantee","zh":"保证"},{"en":"guilt","zh":"内疚"},{"en":"habit","zh":"习惯"},{"en":"halt","zh":"停止"},{"en":"handle","zh":"处理"},{"en":"harbor","zh":"港口"},{"en":"harsh","zh":"严厉的"},{"en":"harvest","zh":"收获"},{"en":"hazard","zh":"危险"},{"en":"heal","zh":"治愈"},{"en":"heap","zh":"堆"},{"en":"heart","zh":"心"},{"en":"heavy","zh":"重的"},{"en":"hesitate","zh":"犹豫"},{"en":"highlight","zh":"强调"},{"en":"highway","zh":"公路"},{"en":"hollow","zh":"空的"},{"en":"honest","zh":"诚实的"},{"en":"honey","zh":"蜂蜜"},{"en":"honour","zh":"荣誉"},{"en":"horizon","zh":"地平线"},{"en":"hostile","zh":"有敌意的"},{"en":"humble","zh":"谦虚的"},{"en":"humor","zh":"幽默"},{"en":"hunger","zh":"饥饿"},{"en":"hurry","zh":"匆忙"},{"en":"ideal","zh":"理想的"}]],["I [361-390]",[{"en":"identical","zh":"相同的"},{"en":"identify","zh":"识别"},{"en":"ignore","zh":"忽视"},{"en":"illegal","zh":"非法的"},{"en":"illness","zh":"疾病"},{"en":"imagination","zh":"想象力"},{"en":"imitate","zh":"模仿"},{"en":"immediate","zh":"立即的"},{"en":"immense","zh":"巨大的"},{"en":"impact","zh":"影响"},{"en":"implement","zh":"实施"},{"en":"imply","zh":"暗示"},{"en":"impose","zh":"强加"},{"en":"impression","zh":"印象"},{"en":"improve","zh":"改进"},{"en":"incident","zh":"事件"},{"en":"include","zh":"包含"},{"en":"income","zh":"收入"},{"en":"increase","zh":"增加"},{"en":"indeed","zh":"确实"},{"en":"independent","zh":"独立的"},{"en":"indicate","zh":"表明"},{"en":"individual","zh":"个人"},{"en":"industry","zh":"工业"},{"en":"inevitable","zh":"不可避免的"},{"en":"influence","zh":"影响"},{"en":"inform","zh":"告知"},{"en":"initial","zh":"最初的"},{"en":"injure","zh":"伤害"},{"en":"innocent","zh":"无辜的"}]],["I [391-420]",[{"en":"inquire","zh":"询问"},{"en":"insist","zh":"坚持"},{"en":"inspect","zh":"检查"},{"en":"inspire","zh":"激发"},{"en":"install","zh":"安装"},{"en":"instance","zh":"例子"},{"en":"instant","zh":"立即的"},{"en":"instead","zh":"代替"},{"en":"institute","zh":"机构"},{"en":"instruct","zh":"指导"},{"en":"instrument","zh":"仪器"},{"en":"insult","zh":"侮辱"},{"en":"insure","zh":"保险"},{"en":"intact","zh":"完整的"},{"en":"internal","zh":"内部的"},{"en":"interpret","zh":"解释"},{"en":"interrupt","zh":"打断"},{"en":"interval","zh":"间隔"},{"en":"introduce","zh":"介绍"},{"en":"invade","zh":"侵略"},{"en":"invent","zh":"发明"},{"en":"invest","zh":"投资"},{"en":"invite","zh":"邀请"},{"en":"involve","zh":"涉及"},{"en":"island","zh":"岛"},{"en":"issue","zh":"问题"},{"en":"jewelry","zh":"珠宝"},{"en":"journey","zh":"旅行"},{"en":"judge","zh":"判断"},{"en":"keen","zh":"热切的"}]],["K [421-450]",[{"en":"kingdom","zh":"王国"},{"en":"kitchen","zh":"厨房"},{"en":"knowledge","zh":"知识"},{"en":"label","zh":"标签"},{"en":"labor","zh":"劳动"},{"en":"lack","zh":"缺乏"},{"en":"land","zh":"陆地"},{"en":"launch","zh":"发起"},{"en":"lawyer","zh":"律师"},{"en":"layer","zh":"层"},{"en":"league","zh":"联盟"},{"en":"leather","zh":"皮革"},{"en":"lecture","zh":"讲座"},{"en":"legend","zh":"传说"},{"en":"leisure","zh":"闲暇"},{"en":"length","zh":"长度"},{"en":"liberty","zh":"自由"},{"en":"library","zh":"图书馆"},{"en":"license","zh":"执照"},{"en":"lift","zh":"举起"},{"en":"likely","zh":"可能的"},{"en":"limit","zh":"限制"},{"en":"link","zh":"连接"},{"en":"literature","zh":"文学"},{"en":"lively","zh":"活泼的"},{"en":"load","zh":"装载"},{"en":"loan","zh":"贷款"},{"en":"local","zh":"当地的"},{"en":"logic","zh":"逻辑"},{"en":"lonely","zh":"孤独的"}]],["L [451-480]",[{"en":"loose","zh":"松散的"},{"en":"loss","zh":"损失"},{"en":"loyal","zh":"忠诚的"},{"en":"luxury","zh":"奢侈"},{"en":"machine","zh":"机器"},{"en":"magazine","zh":"杂志"},{"en":"maintain","zh":"维持"},{"en":"major","zh":"主要的"},{"en":"manage","zh":"管理"},{"en":"manner","zh":"方式"},{"en":"manual","zh":"手工的"},{"en":"manufacture","zh":"制造"},{"en":"margin","zh":"边缘"},{"en":"marriage","zh":"婚姻"},{"en":"massive","zh":"巨大的"},{"en":"master","zh":"掌握"},{"en":"material","zh":"材料"},{"en":"mature","zh":"成熟的"},{"en":"maximum","zh":"最大的"},{"en":"mayor","zh":"市长"},{"en":"meanwhile","zh":"同时"},{"en":"measure","zh":"测量"},{"en":"mechanical","zh":"机械的"},{"en":"medium","zh":"中等的"},{"en":"mental","zh":"精神的"},{"en":"mention","zh":"提及"},{"en":"mercy","zh":"仁慈"},{"en":"merit","zh":"优点"},{"en":"mess","zh":"混乱"},{"en":"method","zh":"方法"}]],["M [481-510]",[{"en":"might","zh":"可能"},{"en":"mild","zh":"温和的"},{"en":"million","zh":"百万"},{"en":"mind","zh":"头脑"},{"en":"minor","zh":"较小的"},{"en":"miracle","zh":"奇迹"},{"en":"mirror","zh":"镜子"},{"en":"mission","zh":"任务"},{"en":"mistake","zh":"错误"},{"en":"mixture","zh":"混合物"},{"en":"mobile","zh":"可移动的"},{"en":"model","zh":"模型"},{"en":"modest","zh":"谦虚的"},{"en":"moment","zh":"时刻"},{"en":"moral","zh":"道德的"},{"en":"motion","zh":"运动"},{"en":"motivate","zh":"激励"},{"en":"mount","zh":"安装"},{"en":"movie","zh":"电影"},{"en":"multiple","zh":"多样的"},{"en":"murder","zh":"谋杀"},{"en":"muscle","zh":"肌肉"},{"en":"museum","zh":"博物馆"},{"en":"mutual","zh":"相互的"},{"en":"mysterious","zh":"神秘的"},{"en":"nail","zh":"钉子"},{"en":"narrow","zh":"狭窄的"},{"en":"nation","zh":"国家"},{"en":"native","zh":"本土的"},{"en":"natural","zh":"自然的"}]],["N [511-540]",[{"en":"nearby","zh":"附近的"},{"en":"neat","zh":"整洁的"},{"en":"necessary","zh":"必要的"},{"en":"negative","zh":"消极的"},{"en":"neglect","zh":"忽视"},{"en":"neighbor","zh":"邻居"},{"en":"nervous","zh":"紧张的"},{"en":"network","zh":"网络"},{"en":"noble","zh":"高尚的"},{"en":"noise","zh":"噪音"},{"en":"normal","zh":"正常的"},{"en":"northern","zh":"北方的"},{"en":"notice","zh":"通知"},{"en":"novel","zh":"小说"},{"en":"nuclear","zh":"核的"},{"en":"nurse","zh":"护士"},{"en":"obey","zh":"服从"},{"en":"object","zh":"物体"},{"en":"observe","zh":"观察"},{"en":"obtain","zh":"获得"},{"en":"obvious","zh":"明显的"},{"en":"occasion","zh":"场合"},{"en":"occur","zh":"发生"},{"en":"ocean","zh":"海洋"},{"en":"odd","zh":"奇怪的"},{"en":"office","zh":"办公室"},{"en":"official","zh":"官方的"},{"en":"omit","zh":"省略"},{"en":"operate","zh":"操作"},{"en":"opinion","zh":"意见"}]],["O [541-570]",[{"en":"oppose","zh":"反对"},{"en":"option","zh":"选项"},{"en":"ordinary","zh":"普通的"},{"en":"organ","zh":"器官"},{"en":"organization","zh":"组织"},{"en":"origin","zh":"起源"},{"en":"outer","zh":"外部的"},{"en":"outline","zh":"大纲"},{"en":"output","zh":"输出"},{"en":"overcome","zh":"克服"},{"en":"owe","zh":"欠"},{"en":"owner","zh":"所有者"},{"en":"quality","zh":"质量"},{"en":"quantity","zh":"数量"},{"en":"quarrel","zh":"争吵"},{"en":"quarter","zh":"四分之一"},{"en":"quick","zh":"快的"},{"en":"quiet","zh":"安静的"},{"en":"quit","zh":"放弃"},{"en":"quite","zh":"相当"},{"en":"race","zh":"种族"},{"en":"raise","zh":"举起"},{"en":"range","zh":"范围"},{"en":"rapid","zh":"迅速的"},{"en":"rare","zh":"罕见的"},{"en":"rate","zh":"比率"},{"en":"rather","zh":"相当"},{"en":"reach","zh":"到达"},{"en":"react","zh":"反应"},{"en":"realize","zh":"实现"}]],["R [571-600]",[{"en":"recall","zh":"回忆"},{"en":"receive","zh":"收到"},{"en":"recent","zh":"最近的"},{"en":"recognize","zh":"认出"},{"en":"recommend","zh":"推荐"},{"en":"recover","zh":"恢复"},{"en":"reduce","zh":"减少"},{"en":"refer","zh":"提及"},{"en":"reflect","zh":"反映"},{"en":"reform","zh":"改革"},{"en":"refuse","zh":"拒绝"},{"en":"regard","zh":"认为"},{"en":"region","zh":"地区"},{"en":"register","zh":"注册"},{"en":"regret","zh":"后悔"},{"en":"regular","zh":"常规的"},{"en":"reject","zh":"拒绝"},{"en":"relax","zh":"放松"},{"en":"release","zh":"释放"},{"en":"reliable","zh":"可靠的"},{"en":"relief","zh":"减轻"},{"en":"religion","zh":"宗教"},{"en":"reluctant","zh":"不情愿的"},{"en":"remain","zh":"保持"},{"en":"remark","zh":"评论"},{"en":"remember","zh":"记得"},{"en":"remind","zh":"提醒"},{"en":"remove","zh":"移除"},{"en":"repair","zh":"修理"},{"en":"repeat","zh":"重复"}]],["R [601-630]",[{"en":"replace","zh":"取代"},{"en":"reply","zh":"回答"},{"en":"report","zh":"报告"},{"en":"represent","zh":"代表"},{"en":"request","zh":"要求"},{"en":"require","zh":"要求"},{"en":"rescue","zh":"救援"},{"en":"research","zh":"研究"},{"en":"reserve","zh":"保留"},{"en":"resist","zh":"抵抗"},{"en":"resolve","zh":"解决"},{"en":"resource","zh":"资源"},{"en":"respect","zh":"尊重"},{"en":"respond","zh":"回答"},{"en":"responsible","zh":"负责的"},{"en":"restore","zh":"恢复"},{"en":"restrict","zh":"限制"},{"en":"retain","zh":"保留"},{"en":"retire","zh":"退休"},{"en":"reveal","zh":"揭示"},{"en":"review","zh":"复习"},{"en":"revise","zh":"修改"},{"en":"reward","zh":"奖励"},{"en":"rhythm","zh":"节奏"},{"en":"risk","zh":"风险"},{"en":"rival","zh":"对手"},{"en":"role","zh":"角色"},{"en":"rough","zh":"粗糙的"},{"en":"route","zh":"路线"},{"en":"routine","zh":"常规的"}]],["R [631-660]",[{"en":"rural","zh":"农村的"},{"en":"scale","zh":"规模"},{"en":"scarce","zh":"稀缺的"},{"en":"scatter","zh":"分散"},{"en":"scenery","zh":"景色"},{"en":"schedule","zh":"计划"},{"en":"scheme","zh":"计划"},{"en":"scholar","zh":"学者"},{"en":"science","zh":"科学"},{"en":"scope","zh":"范围"},{"en":"score","zh":"分数"},{"en":"scratch","zh":"抓"},{"en":"seal","zh":"密封"},{"en":"search","zh":"搜索"},{"en":"season","zh":"季节"},{"en":"secure","zh":"安全的"},{"en":"seek","zh":"寻找"},{"en":"seldom","zh":"很少"},{"en":"select","zh":"选择"},{"en":"senior","zh":"年长的"},{"en":"sense","zh":"感觉"},{"en":"sensitive","zh":"敏感的"},{"en":"separate","zh":"分离"},{"en":"series","zh":"系列"},{"en":"serious","zh":"严肃的"},{"en":"serve","zh":"服务"},{"en":"session","zh":"会议"},{"en":"settle","zh":"解决"},{"en":"severe","zh":"严重的"},{"en":"shade","zh":"阴影"}]],["S [661-690]",[{"en":"shadow","zh":"影子"},{"en":"shake","zh":"摇"},{"en":"shame","zh":"羞耻"},{"en":"shape","zh":"形状"},{"en":"share","zh":"分享"},{"en":"sharp","zh":"锋利的"},{"en":"shelter","zh":"庇护"},{"en":"shift","zh":"转移"},{"en":"shine","zh":"发光"},{"en":"shock","zh":"震惊"},{"en":"shoulder","zh":"肩膀"},{"en":"shrink","zh":"收缩"},{"en":"sight","zh":"视力"},{"en":"signal","zh":"信号"},{"en":"significant","zh":"重要的"},{"en":"silence","zh":"沉默"},{"en":"similar","zh":"相似的"},{"en":"simple","zh":"简单的"},{"en":"sincere","zh":"真诚的"},{"en":"situation","zh":"情况"},{"en":"skill","zh":"技能"},{"en":"skin","zh":"皮肤"},{"en":"skip","zh":"跳过"},{"en":"sleep","zh":"睡"},{"en":"slice","zh":"片"},{"en":"slide","zh":"滑"},{"en":"slight","zh":"轻微的"},{"en":"slim","zh":"苗条的"},{"en":"slip","zh":"滑倒"},{"en":"smart","zh":"聪明的"}]],["S [691-720]",[{"en":"smell","zh":"闻"},{"en":"smile","zh":"微笑"},{"en":"smooth","zh":"平滑的"},{"en":"soak","zh":"浸泡"},{"en":"soar","zh":"高飞"},{"en":"social","zh":"社会的"},{"en":"soft","zh":"柔软的"},{"en":"soil","zh":"土壤"},{"en":"solar","zh":"太阳的"},{"en":"solid","zh":"固体的"},{"en":"solve","zh":"解决"},{"en":"someone","zh":"某人"},{"en":"something","zh":"某事"},{"en":"sometimes","zh":"有时"},{"en":"somewhere","zh":"某处"},{"en":"sorry","zh":"抱歉的"},{"en":"sort","zh":"分类"},{"en":"soul","zh":"灵魂"},{"en":"source","zh":"来源"},{"en":"space","zh":"空间"},{"en":"spare","zh":"多余的"},{"en":"spark","zh":"火花"},{"en":"special","zh":"特定的"},{"en":"specific","zh":"明确的"},{"en":"speech","zh":"演讲"},{"en":"speed","zh":"速度"},{"en":"spell","zh":"拼写"},{"en":"spend","zh":"花费"},{"en":"sphere","zh":"球体"},{"en":"spirit","zh":"精神"}]],["S [721-750]",[{"en":"split","zh":"分裂"},{"en":"sponsor","zh":"赞助"},{"en":"spot","zh":"地点"},{"en":"spread","zh":"传播"},{"en":"spring","zh":"春天"},{"en":"square","zh":"正方形"},{"en":"stable","zh":"稳定的"},{"en":"staff","zh":"员工"},{"en":"stage","zh":"舞台"},{"en":"stand","zh":"站"},{"en":"statement","zh":"声明"},{"en":"station","zh":"车站"},{"en":"steady","zh":"稳定的"},{"en":"steal","zh":"偷"},{"en":"steam","zh":"蒸汽"},{"en":"steel","zh":"钢"},{"en":"steep","zh":"陡峭的"},{"en":"steer","zh":"驾驶"},{"en":"stick","zh":"粘"},{"en":"stiff","zh":"僵硬的"},{"en":"stimulus","zh":"刺激"},{"en":"stir","zh":"搅拌"},{"en":"stock","zh":"库存"},{"en":"stomach","zh":"胃"},{"en":"stone","zh":"石头"},{"en":"store","zh":"存储"},{"en":"storm","zh":"暴风"},{"en":"straight","zh":"直接的"},{"en":"strange","zh":"奇怪的"},{"en":"strategy","zh":"策略"}]],["S [751-780]",[{"en":"stream","zh":"河流"},{"en":"street","zh":"街道"},{"en":"strength","zh":"力量"},{"en":"stress","zh":"压力"},{"en":"stretch","zh":"伸展"},{"en":"strict","zh":"严格的"},{"en":"strike","zh":"打击"},{"en":"string","zh":"线"},{"en":"strive","zh":"努力"},{"en":"strong","zh":"强的"},{"en":"structure","zh":"结构"},{"en":"struggle","zh":"斗争"},{"en":"study","zh":"学习"},{"en":"style","zh":"风格"},{"en":"subject","zh":"科目"},{"en":"submit","zh":"提交"},{"en":"substance","zh":"物质"},{"en":"substitute","zh":"替代"},{"en":"subtle","zh":"微妙的"},{"en":"success","zh":"成功"},{"en":"sudden","zh":"突然的"},{"en":"suffer","zh":"遭受"},{"en":"sufficient","zh":"充足的"},{"en":"suggest","zh":"建议"},{"en":"suitable","zh":"合适的"},{"en":"summary","zh":"总结"},{"en":"super","zh":"超级的"},{"en":"supply","zh":"供应"},{"en":"support","zh":"支持"},{"en":"suppose","zh":"假设"}]],["S [781-810]",[{"en":"surface","zh":"表面"},{"en":"surprise","zh":"惊讶"},{"en":"surround","zh":"围绕"},{"en":"survey","zh":"调查"},{"en":"survive","zh":"幸存"},{"en":"suspect","zh":"怀疑"},{"en":"suspend","zh":"暂停"},{"en":"sustain","zh":"维持"},{"en":"swallow","zh":"吞"},{"en":"swear","zh":"发誓"},{"en":"sweat","zh":"汗"},{"en":"sweep","zh":"扫"},{"en":"sweet","zh":"甜的"},{"en":"switch","zh":"切换"},{"en":"symbol","zh":"符号"},{"en":"sympathy","zh":"同情"},{"en":"symptom","zh":"症状"},{"en":"system","zh":"系统"},{"en":"tackle","zh":"处理"},{"en":"talent","zh":"天赋"},{"en":"target","zh":"目标"},{"en":"task","zh":"任务"},{"en":"taste","zh":"味道"},{"en":"technical","zh":"技术的"},{"en":"technique","zh":"技术"},{"en":"technology","zh":"技术"},{"en":"teen","zh":"青少年"},{"en":"telephone","zh":"电话"},{"en":"temperature","zh":"温度"},{"en":"temporary","zh":"暂时的"}]],["T [811-840]",[{"en":"tend","zh":"倾向于"},{"en":"tender","zh":"温柔的"},{"en":"tense","zh":"紧张的"},{"en":"term","zh":"学期"},{"en":"terrible","zh":"糟糕的"},{"en":"text","zh":"文本"},{"en":"theater","zh":"剧院"},{"en":"theme","zh":"主题"},{"en":"theory","zh":"理论"},{"en":"therefore","zh":"因此"},{"en":"thick","zh":"厚的"},{"en":"thin","zh":"薄的"},{"en":"thousand","zh":"千"},{"en":"threat","zh":"威胁"},{"en":"throughout","zh":"遍及"},{"en":"thumb","zh":"拇指"},{"en":"thunder","zh":"雷"},{"en":"ticket","zh":"票"},{"en":"tight","zh":"紧的"},{"en":"tiny","zh":"极小的"},{"en":"tip","zh":"提示"},{"en":"tired","zh":"疲倦的"},{"en":"title","zh":"标题"},{"en":"today","zh":"今天"},{"en":"together","zh":"一起"},{"en":"tomorrow","zh":"明天"},{"en":"tone","zh":"语气"},{"en":"tongue","zh":"舌头"},{"en":"tonight","zh":"今晚"},{"en":"tool","zh":"工具"}]],["T [841-870]",[{"en":"tooth","zh":"牙齿"},{"en":"total","zh":"总计"},{"en":"touch","zh":"触摸"},{"en":"tough","zh":"艰难的"},{"en":"tour","zh":"旅行"},{"en":"tourist","zh":"游客"},{"en":"toward","zh":"朝"},{"en":"tower","zh":"塔"},{"en":"trace","zh":"追踪"},{"en":"track","zh":"轨道"},{"en":"trade","zh":"贸易"},{"en":"tradition","zh":"传统"},{"en":"traffic","zh":"交通"},{"en":"transfer","zh":"转移"},{"en":"transform","zh":"转变"},{"en":"translate","zh":"翻译"},{"en":"transport","zh":"运输"},{"en":"trap","zh":"陷阱"},{"en":"travel","zh":"旅行"},{"en":"treasure","zh":"财富"},{"en":"treat","zh":"对待"},{"en":"trend","zh":"趋势"},{"en":"trial","zh":"试验"},{"en":"tribe","zh":"部落"},{"en":"trick","zh":"诡计"},{"en":"trouble","zh":"麻烦"},{"en":"truck","zh":"卡车"},{"en":"trust","zh":"信任"},{"en":"truth","zh":"真相"},{"en":"tube","zh":"管子"}]],["T [871-900]",[{"en":"tune","zh":"曲调"},{"en":"twin","zh":"双胞胎"},{"en":"twist","zh":"扭曲"},{"en":"typical","zh":"典型的"},{"en":"ugly","zh":"丑的"},{"en":"umbrella","zh":"雨伞"},{"en":"understand","zh":"理解"},{"en":"uniform","zh":"制服"},{"en":"unique","zh":"独特的"},{"en":"unit","zh":"单元"},{"en":"universe","zh":"宇宙"},{"en":"university","zh":"大学"},{"en":"unless","zh":"除非"},{"en":"until","zh":"直到"},{"en":"upper","zh":"上面的"},{"en":"upset","zh":"心烦的"},{"en":"urban","zh":"城市的"},{"en":"urge","zh":"催促"},{"en":"urgent","zh":"紧急的"},{"en":"useful","zh":"有用的"},{"en":"usually","zh":"通常"},{"en":"vacant","zh":"空的"},{"en":"vacation","zh":"假期"},{"en":"valley","zh":"山谷"},{"en":"valuable","zh":"有价值的"},{"en":"variety","zh":"多样"},{"en":"various","zh":"各种各样的"},{"en":"vast","zh":"巨大的"},{"en":"vegetable","zh":"蔬菜"},{"en":"vehicle","zh":"车辆"}]],["V [901-930]",[{"en":"venture","zh":"冒险"},{"en":"verify","zh":"核实"},{"en":"version","zh":"版本"},{"en":"vessel","zh":"船"},{"en":"victim","zh":"受害者"},{"en":"victory","zh":"胜利"},{"en":"video","zh":"视频"},{"en":"view","zh":"观点"},{"en":"village","zh":"村庄"},{"en":"violence","zh":"暴力"},{"en":"virtual","zh":"虚拟的"},{"en":"virus","zh":"病毒"},{"en":"visitor","zh":"访客"},{"en":"vital","zh":"至关重要的"},{"en":"vivid","zh":"生动的"},{"en":"vocabulary","zh":"词汇"},{"en":"volume","zh":"音量"},{"en":"vote","zh":"投票"},{"en":"voyage","zh":"航行"},{"en":"wage","zh":"工资"},{"en":"wander","zh":"漫步"},{"en":"warm","zh":"温暖的"},{"en":"warn","zh":"警告"},{"en":"waste","zh":"浪费"},{"en":"weather","zh":"天气"},{"en":"weave","zh":"编织"},{"en":"wedding","zh":"婚礼"},{"en":"weekend","zh":"周末"},{"en":"weekly","zh":"每周的"},{"en":"weigh","zh":"称重"}]],["W [931-960]",[{"en":"weight","zh":"重量"},{"en":"welcome","zh":"欢迎"},{"en":"welfare","zh":"福利"},{"en":"western","zh":"西方的"},{"en":"wheel","zh":"轮"},{"en":"whenever","zh":"无论何时"},{"en":"whether","zh":"是否"},{"en":"whisper","zh":"低语"},{"en":"whole","zh":"整个的"},{"en":"widespread","zh":"普遍的"},{"en":"width","zh":"宽度"},{"en":"wild","zh":"野生的"},{"en":"willing","zh":"愿意的"},{"en":"window","zh":"窗户"},{"en":"wing","zh":"翅膀"},{"en":"winter","zh":"冬天"},{"en":"wire","zh":"电线"},{"en":"wise","zh":"明智的"},{"en":"withdraw","zh":"撤回"},{"en":"within","zh":"在内部"},{"en":"without","zh":"没有"},{"en":"witness","zh":"见证"},{"en":"wonder","zh":"想知道"},{"en":"wonderful","zh":"精彩的"},{"en":"wool","zh":"羊毛"},{"en":"worker","zh":"工人"},{"en":"world","zh":"世界"},{"en":"worry","zh":"担心"},{"en":"worse","zh":"更差的"},{"en":"worst","zh":"最差的"}]],["W [961-990]",[{"en":"worth","zh":"值得"},{"en":"wound","zh":"伤口"},{"en":"wrap","zh":"包裹"},{"en":"wrong","zh":"错误的"},{"en":"yard","zh":"院子"},{"en":"yesterday","zh":"昨天"},{"en":"yield","zh":"产出"},{"en":"young","zh":"年轻的"},{"en":"youth","zh":"青年"},{"en":"zone","zh":"区域"}]]]},"cet6":{"label":"大学英语六级词汇(2016)","groups":[["D [151-180]",[{"en":"digital","zh":"数字的"},{"en":"dignity","zh":"尊严"},{"en":"dilemma","zh":"困境"},{"en":"diligent","zh":"勤奋的"},{"en":"dimension","zh":"维度"},{"en":"diminish","zh":"减少"},{"en":"direct","zh":"直接的"},{"en":"disaster","zh":"灾难"},{"en":"discard","zh":"丢弃"},{"en":"discover","zh":"发现"},{"en":"disease","zh":"疾病"},{"en":"dishonest","zh":"不诚实的"},{"en":"dismiss","zh":"解雇"},{"en":"disorder","zh":"混乱"},{"en":"display","zh":"展示"},{"en":"dispute","zh":"争论"},{"en":"dissolve","zh":"溶解"},{"en":"distance","zh":"距离"},{"en":"distinct","zh":"明显的"},{"en":"distribute","zh":"分配"},{"en":"district","zh":"地区"},{"en":"disturb","zh":"打扰"},{"en":"diverse","zh":"多样的"},{"en":"divide","zh":"分割"},{"en":"divorce","zh":"离婚"},{"en":"domestic","zh":"国内的"},{"en":"dominant","zh":"占主导的"},{"en":"doubt","zh":"怀疑"},{"en":"draft","zh":"草稿"},{"en":"dramatic","zh":"戏剧性的"}]],["D [181-210]",[{"en":"duration","zh":"持续"},{"en":"dynamic","zh":"动态的"},{"en":"eager","zh":"渴望的"},{"en":"earn","zh":"赚取"},{"en":"echo","zh":"回声"},{"en":"economy","zh":"经济"},{"en":"edge","zh":"边缘"},{"en":"educate","zh":"教育"},{"en":"effect","zh":"效果"},{"en":"efficient","zh":"高效的"},{"en":"effort","zh":"努力"},{"en":"elbow","zh":"肘"},{"en":"electric","zh":"电的"},{"en":"elegant","zh":"优雅的"},{"en":"element","zh":"元素"},{"en":"eliminate","zh":"消除"},{"en":"embrace","zh":"拥抱"},{"en":"emerge","zh":"出现"},{"en":"emotion","zh":"情感"},{"en":"employ","zh":"雇佣"},{"en":"enable","zh":"使能够"},{"en":"encounter","zh":"遭遇"},{"en":"encourage","zh":"鼓励"},{"en":"endless","zh":"无止境的"},{"en":"endure","zh":"忍耐"},{"en":"energy","zh":"能量"},{"en":"enforce","zh":"执行"},{"en":"engage","zh":"参与"},{"en":"enhance","zh":"提高"},{"en":"enjoy","zh":"享受"}]],["E [211-240]",[{"en":"enlarge","zh":"扩大"},{"en":"ensure","zh":"确保"},{"en":"enterprise","zh":"企业"},{"en":"entertain","zh":"娱乐"},{"en":"enthusiastic","zh":"热情的"},{"en":"entire","zh":"整个的"},{"en":"entry","zh":"入口"},{"en":"equal","zh":"平等的"},{"en":"equip","zh":"装备"},{"en":"erase","zh":"擦除"},{"en":"escape","zh":"逃跑"},{"en":"especially","zh":"尤其"},{"en":"essential","zh":"必要的"},{"en":"establish","zh":"建立"},{"en":"estimate","zh":"估计"},{"en":"evaluate","zh":"评价"},{"en":"evidence","zh":"证据"},{"en":"evident","zh":"明显的"},{"en":"exaggerate","zh":"夸张"},{"en":"exceed","zh":"超过"},{"en":"excel","zh":"擅长"},{"en":"exclude","zh":"排除"},{"en":"excuse","zh":"借口"},{"en":"execute","zh":"执行"},{"en":"exhaust","zh":"耗尽"},{"en":"exhibit","zh":"展览"},{"en":"exist","zh":"存在"},{"en":"expand","zh":"扩张"},{"en":"expect","zh":"期望"},{"en":"expense","zh":"费用"}]],["E [241-270]",[{"en":"experiment","zh":"实验"},{"en":"expertise","zh":"专业知识"},{"en":"explain","zh":"解释"},{"en":"explode","zh":"爆炸"},{"en":"exploit","zh":"利用"},{"en":"explore","zh":"探索"},{"en":"expose","zh":"暴露"},{"en":"extend","zh":"延长"},{"en":"extensive","zh":"广泛的"},{"en":"external","zh":"外部的"},{"en":"extra","zh":"额外的"},{"en":"extraordinary","zh":"非凡的"},{"en":"extreme","zh":"极端的"},{"en":"facility","zh":"设施"},{"en":"factor","zh":"因素"},{"en":"fade","zh":"褪色"},{"en":"faith","zh":"信念"},{"en":"fame","zh":"名声"},{"en":"fashion","zh":"时尚"},{"en":"fatal","zh":"致命的"},{"en":"fatigue","zh":"疲劳"},{"en":"favor","zh":"喜爱"},{"en":"feature","zh":"特征"},{"en":"fee","zh":"费用"},{"en":"fertile","zh":"肥沃的"},{"en":"fiction","zh":"小说"},{"en":"field","zh":"领域"},{"en":"fierce","zh":"凶猛的"},{"en":"figure","zh":"数字"},{"en":"filter","zh":"过滤"}]],["F [271-300]",[{"en":"finance","zh":"金融"},{"en":"finger","zh":"手指"},{"en":"firm","zh":"公司"},{"en":"flag","zh":"旗帜"},{"en":"flash","zh":"闪光"},{"en":"flavor","zh":"风味"},{"en":"flee","zh":"逃跑"},{"en":"flexible","zh":"灵活的"},{"en":"flood","zh":"洪水"},{"en":"flourish","zh":"繁荣"},{"en":"fluid","zh":"流体"},{"en":"focus","zh":"聚焦"},{"en":"foreshow","zh":"预示"},{"en":"formal","zh":"正式的"},{"en":"format","zh":"格式"},{"en":"former","zh":"先前的"},{"en":"fortune","zh":"财富"},{"en":"foundation","zh":"基础"},{"en":"fraction","zh":"分数"},{"en":"fragile","zh":"易碎的"},{"en":"frame","zh":"框架"},{"en":"freeze","zh":"冻结"},{"en":"frequent","zh":"频繁的"},{"en":"friction","zh":"摩擦"},{"en":"front","zh":"前面"},{"en":"frozen","zh":"冰冻的"},{"en":"function","zh":"功能"},{"en":"fund","zh":"资金"},{"en":"funeral","zh":"葬礼"},{"en":"furious","zh":"狂怒的"}]],["F [301-330]",[{"en":"furnish","zh":"布置"},{"en":"further","zh":"进一步"},{"en":"futility","zh":"徒劳"},{"en":"future","zh":"未来"},{"en":"gallery","zh":"画廊"},{"en":"gap","zh":"差距"},{"en":"garage","zh":"车库"},{"en":"gather","zh":"收集"},{"en":"general","zh":"普遍的"},{"en":"generate","zh":"产生"},{"en":"generous","zh":"慷慨的"},{"en":"genuine","zh":"真正的"},{"en":"gesture","zh":"手势"},{"en":"giant","zh":"巨大的"},{"en":"glance","zh":"一瞥"},{"en":"global","zh":"全球的"},{"en":"glory","zh":"荣耀"},{"en":"glow","zh":"发光"},{"en":"goal","zh":"目标"},{"en":"govern","zh":"管理"},{"en":"grace","zh":"优雅"},{"en":"grade","zh":"等级"},{"en":"graduate","zh":"毕业"},{"en":"grain","zh":"谷物"},{"en":"grand","zh":"宏伟的"},{"en":"grant","zh":"授予"},{"en":"graph","zh":"图表"},{"en":"grasp","zh":"抓住"},{"en":"grateful","zh":"感激的"},{"en":"greedy","zh":"贪婪的"}]],["G [331-360]",[{"en":"greet","zh":"问候"},{"en":"grip","zh":"紧握"},{"en":"growth","zh":"增长"},{"en":"guarantee","zh":"保证"},{"en":"guilt","zh":"内疚"},{"en":"habit","zh":"习惯"},{"en":"halt","zh":"停止"},{"en":"handle","zh":"处理"},{"en":"harbor","zh":"港口"},{"en":"harsh","zh":"严厉的"},{"en":"harvest","zh":"收获"},{"en":"hazard","zh":"危险"},{"en":"heal","zh":"治愈"},{"en":"heap","zh":"堆"},{"en":"heart","zh":"心"},{"en":"heavy","zh":"重的"},{"en":"hesitate","zh":"犹豫"},{"en":"highlight","zh":"强调"},{"en":"highway","zh":"公路"},{"en":"hollow","zh":"空的"},{"en":"honest","zh":"诚实的"},{"en":"honey","zh":"蜂蜜"},{"en":"honour","zh":"荣誉"},{"en":"horizon","zh":"地平线"},{"en":"hostile","zh":"有敌意的"},{"en":"humble","zh":"谦虚的"},{"en":"humor","zh":"幽默"},{"en":"hunger","zh":"饥饿"},{"en":"hurry","zh":"匆忙"},{"en":"ideal","zh":"理想的"}]],["I [361-390]",[{"en":"identical","zh":"相同的"},{"en":"identify","zh":"识别"},{"en":"ignore","zh":"忽视"},{"en":"illegal","zh":"非法的"},{"en":"illness","zh":"疾病"},{"en":"imagination","zh":"想象力"},{"en":"imitate","zh":"模仿"},{"en":"immediate","zh":"立即的"},{"en":"immense","zh":"巨大的"},{"en":"impact","zh":"影响"},{"en":"implement","zh":"实施"},{"en":"imply","zh":"暗示"},{"en":"impose","zh":"强加"},{"en":"impression","zh":"印象"},{"en":"improve","zh":"改进"},{"en":"incident","zh":"事件"},{"en":"include","zh":"包含"},{"en":"income","zh":"收入"},{"en":"increase","zh":"增加"},{"en":"indeed","zh":"确实"},{"en":"independent","zh":"独立的"},{"en":"indicate","zh":"表明"},{"en":"individual","zh":"个人"},{"en":"industry","zh":"工业"},{"en":"inevitable","zh":"不可避免的"},{"en":"influence","zh":"影响"},{"en":"inform","zh":"告知"},{"en":"initial","zh":"最初的"},{"en":"injure","zh":"伤害"},{"en":"innocent","zh":"无辜的"}]],["I [391-420]",[{"en":"inquire","zh":"询问"},{"en":"insist","zh":"坚持"},{"en":"inspect","zh":"检查"},{"en":"inspire","zh":"激发"},{"en":"install","zh":"安装"},{"en":"instance","zh":"例子"},{"en":"instant","zh":"立即的"},{"en":"instead","zh":"代替"},{"en":"institute","zh":"机构"},{"en":"instruct","zh":"指导"},{"en":"instrument","zh":"仪器"},{"en":"insult","zh":"侮辱"},{"en":"insure","zh":"保险"},{"en":"intact","zh":"完整的"},{"en":"internal","zh":"内部的"},{"en":"interpret","zh":"解释"},{"en":"interrupt","zh":"打断"},{"en":"interval","zh":"间隔"},{"en":"introduce","zh":"介绍"},{"en":"invade","zh":"侵略"},{"en":"invent","zh":"发明"},{"en":"invest","zh":"投资"},{"en":"invite","zh":"邀请"},{"en":"involve","zh":"涉及"},{"en":"island","zh":"岛"},{"en":"issue","zh":"问题"},{"en":"jewelry","zh":"珠宝"},{"en":"journey","zh":"旅行"},{"en":"judge","zh":"判断"},{"en":"keen","zh":"热切的"}]],["K [421-450]",[{"en":"kingdom","zh":"王国"},{"en":"kitchen","zh":"厨房"},{"en":"knowledge","zh":"知识"},{"en":"label","zh":"标签"},{"en":"labor","zh":"劳动"},{"en":"lack","zh":"缺乏"},{"en":"land","zh":"陆地"},{"en":"launch","zh":"发起"},{"en":"lawyer","zh":"律师"},{"en":"layer","zh":"层"},{"en":"league","zh":"联盟"},{"en":"leather","zh":"皮革"},{"en":"lecture","zh":"讲座"},{"en":"legend","zh":"传说"},{"en":"leisure","zh":"闲暇"},{"en":"length","zh":"长度"},{"en":"liberty","zh":"自由"},{"en":"library","zh":"图书馆"},{"en":"license","zh":"执照"},{"en":"lift","zh":"举起"},{"en":"likely","zh":"可能的"},{"en":"limit","zh":"限制"},{"en":"link","zh":"连接"},{"en":"literature","zh":"文学"},{"en":"lively","zh":"活泼的"},{"en":"load","zh":"装载"},{"en":"loan","zh":"贷款"},{"en":"local","zh":"当地的"},{"en":"logic","zh":"逻辑"},{"en":"lonely","zh":"孤独的"}]],["L [451-480]",[{"en":"loose","zh":"松散的"},{"en":"loss","zh":"损失"},{"en":"loyal","zh":"忠诚的"},{"en":"luxury","zh":"奢侈"},{"en":"machine","zh":"机器"},{"en":"magazine","zh":"杂志"},{"en":"maintain","zh":"维持"},{"en":"major","zh":"主要的"},{"en":"manage","zh":"管理"},{"en":"manner","zh":"方式"},{"en":"manual","zh":"手工的"},{"en":"manufacture","zh":"制造"},{"en":"margin","zh":"边缘"},{"en":"marriage","zh":"婚姻"},{"en":"massive","zh":"巨大的"},{"en":"master","zh":"掌握"},{"en":"material","zh":"材料"},{"en":"mature","zh":"成熟的"},{"en":"maximum","zh":"最大的"},{"en":"mayor","zh":"市长"},{"en":"meanwhile","zh":"同时"},{"en":"measure","zh":"测量"},{"en":"mechanical","zh":"机械的"},{"en":"medium","zh":"中等的"},{"en":"mental","zh":"精神的"},{"en":"mention","zh":"提及"},{"en":"mercy","zh":"仁慈"},{"en":"merit","zh":"优点"},{"en":"mess","zh":"混乱"},{"en":"method","zh":"方法"}]],["M [481-510]",[{"en":"might","zh":"可能"},{"en":"mild","zh":"温和的"},{"en":"million","zh":"百万"},{"en":"mind","zh":"头脑"},{"en":"minor","zh":"较小的"},{"en":"miracle","zh":"奇迹"},{"en":"mirror","zh":"镜子"},{"en":"mission","zh":"任务"},{"en":"mistake","zh":"错误"},{"en":"mixture","zh":"混合物"},{"en":"mobile","zh":"可移动的"},{"en":"model","zh":"模型"},{"en":"modest","zh":"谦虚的"},{"en":"moment","zh":"时刻"},{"en":"moral","zh":"道德的"},{"en":"motion","zh":"运动"},{"en":"motivate","zh":"激励"},{"en":"mount","zh":"安装"},{"en":"movie","zh":"电影"},{"en":"multiple","zh":"多样的"},{"en":"murder","zh":"谋杀"},{"en":"muscle","zh":"肌肉"},{"en":"museum","zh":"博物馆"},{"en":"mutual","zh":"相互的"},{"en":"mysterious","zh":"神秘的"},{"en":"nail","zh":"钉子"},{"en":"narrow","zh":"狭窄的"},{"en":"nation","zh":"国家"},{"en":"native","zh":"本土的"},{"en":"natural","zh":"自然的"}]],["N [511-540]",[{"en":"nearby","zh":"附近的"},{"en":"neat","zh":"整洁的"},{"en":"necessary","zh":"必要的"},{"en":"negative","zh":"消极的"},{"en":"neglect","zh":"忽视"},{"en":"neighbor","zh":"邻居"},{"en":"nervous","zh":"紧张的"},{"en":"network","zh":"网络"},{"en":"noble","zh":"高尚的"},{"en":"noise","zh":"噪音"},{"en":"normal","zh":"正常的"},{"en":"northern","zh":"北方的"},{"en":"notice","zh":"通知"},{"en":"novel","zh":"小说"},{"en":"nuclear","zh":"核的"},{"en":"nurse","zh":"护士"},{"en":"obey","zh":"服从"},{"en":"object","zh":"物体"},{"en":"observe","zh":"观察"},{"en":"obtain","zh":"获得"},{"en":"obvious","zh":"明显的"},{"en":"occasion","zh":"场合"},{"en":"occur","zh":"发生"},{"en":"ocean","zh":"海洋"},{"en":"odd","zh":"奇怪的"},{"en":"office","zh":"办公室"},{"en":"official","zh":"官方的"},{"en":"omit","zh":"省略"},{"en":"operate","zh":"操作"},{"en":"opinion","zh":"意见"}]],["O [541-570]",[{"en":"oppose","zh":"反对"},{"en":"option","zh":"选项"},{"en":"ordinary","zh":"普通的"},{"en":"organ","zh":"器官"},{"en":"organization","zh":"组织"},{"en":"origin","zh":"起源"},{"en":"outer","zh":"外部的"},{"en":"outline","zh":"大纲"},{"en":"output","zh":"输出"},{"en":"overcome","zh":"克服"},{"en":"owe","zh":"欠"},{"en":"owner","zh":"所有者"},{"en":"quality","zh":"质量"},{"en":"quantity","zh":"数量"},{"en":"quarrel","zh":"争吵"},{"en":"quarter","zh":"四分之一"},{"en":"quick","zh":"快的"},{"en":"quiet","zh":"安静的"},{"en":"quit","zh":"放弃"},{"en":"quite","zh":"相当"},{"en":"race","zh":"种族"},{"en":"raise","zh":"举起"},{"en":"range","zh":"范围"},{"en":"rapid","zh":"迅速的"},{"en":"rare","zh":"罕见的"},{"en":"rate","zh":"比率"},{"en":"rather","zh":"相当"},{"en":"reach","zh":"到达"},{"en":"react","zh":"反应"},{"en":"realize","zh":"实现"}]],["R [571-600]",[{"en":"recall","zh":"回忆"},{"en":"receive","zh":"收到"},{"en":"recent","zh":"最近的"},{"en":"recognize","zh":"认出"},{"en":"recommend","zh":"推荐"},{"en":"recover","zh":"恢复"},{"en":"reduce","zh":"减少"},{"en":"refer","zh":"提及"},{"en":"reflect","zh":"反映"},{"en":"reform","zh":"改革"},{"en":"refuse","zh":"拒绝"},{"en":"regard","zh":"认为"},{"en":"region","zh":"地区"},{"en":"register","zh":"注册"},{"en":"regret","zh":"后悔"},{"en":"regular","zh":"常规的"},{"en":"reject","zh":"拒绝"},{"en":"relax","zh":"放松"},{"en":"release","zh":"释放"},{"en":"reliable","zh":"可靠的"},{"en":"relief","zh":"减轻"},{"en":"religion","zh":"宗教"},{"en":"reluctant","zh":"不情愿的"},{"en":"remain","zh":"保持"},{"en":"remark","zh":"评论"},{"en":"remember","zh":"记得"},{"en":"remind","zh":"提醒"},{"en":"remove","zh":"移除"},{"en":"repair","zh":"修理"},{"en":"repeat","zh":"重复"}]],["R [601-630]",[{"en":"replace","zh":"取代"},{"en":"reply","zh":"回答"},{"en":"report","zh":"报告"},{"en":"represent","zh":"代表"},{"en":"request","zh":"要求"},{"en":"require","zh":"要求"},{"en":"rescue","zh":"救援"},{"en":"research","zh":"研究"},{"en":"reserve","zh":"保留"},{"en":"resist","zh":"抵抗"},{"en":"resolve","zh":"解决"},{"en":"resource","zh":"资源"},{"en":"respect","zh":"尊重"},{"en":"respond","zh":"回答"},{"en":"responsible","zh":"负责的"},{"en":"restore","zh":"恢复"},{"en":"restrict","zh":"限制"},{"en":"retain","zh":"保留"},{"en":"retire","zh":"退休"},{"en":"reveal","zh":"揭示"},{"en":"review","zh":"复习"},{"en":"revise","zh":"修改"},{"en":"reward","zh":"奖励"},{"en":"rhythm","zh":"节奏"},{"en":"risk","zh":"风险"},{"en":"rival","zh":"对手"},{"en":"role","zh":"角色"},{"en":"rough","zh":"粗糙的"},{"en":"route","zh":"路线"},{"en":"routine","zh":"常规的"}]],["R [631-660]",[{"en":"rural","zh":"农村的"},{"en":"scale","zh":"规模"},{"en":"scarce","zh":"稀缺的"},{"en":"scatter","zh":"分散"},{"en":"scenery","zh":"景色"},{"en":"schedule","zh":"计划"},{"en":"scheme","zh":"计划"},{"en":"scholar","zh":"学者"},{"en":"science","zh":"科学"},{"en":"scope","zh":"范围"},{"en":"score","zh":"分数"},{"en":"scratch","zh":"抓"},{"en":"seal","zh":"密封"},{"en":"search","zh":"搜索"},{"en":"season","zh":"季节"},{"en":"secure","zh":"安全的"},{"en":"seek","zh":"寻找"},{"en":"seldom","zh":"很少"},{"en":"select","zh":"选择"},{"en":"senior","zh":"年长的"},{"en":"sense","zh":"感觉"},{"en":"sensitive","zh":"敏感的"},{"en":"separate","zh":"分离"},{"en":"series","zh":"系列"},{"en":"serious","zh":"严肃的"},{"en":"serve","zh":"服务"},{"en":"session","zh":"会议"},{"en":"settle","zh":"解决"},{"en":"severe","zh":"严重的"},{"en":"shade","zh":"阴影"}]],["S [661-690]",[{"en":"shadow","zh":"影子"},{"en":"shake","zh":"摇"},{"en":"shame","zh":"羞耻"},{"en":"shape","zh":"形状"},{"en":"share","zh":"分享"},{"en":"sharp","zh":"锋利的"},{"en":"shelter","zh":"庇护"},{"en":"shift","zh":"转移"},{"en":"shine","zh":"发光"},{"en":"shock","zh":"震惊"},{"en":"shoulder","zh":"肩膀"},{"en":"shrink","zh":"收缩"},{"en":"sight","zh":"视力"},{"en":"signal","zh":"信号"},{"en":"significant","zh":"重要的"},{"en":"silence","zh":"沉默"},{"en":"similar","zh":"相似的"},{"en":"simple","zh":"简单的"},{"en":"sincere","zh":"真诚的"},{"en":"situation","zh":"情况"},{"en":"skill","zh":"技能"},{"en":"skin","zh":"皮肤"},{"en":"skip","zh":"跳过"},{"en":"sleep","zh":"睡"},{"en":"slice","zh":"片"},{"en":"slide","zh":"滑"},{"en":"slight","zh":"轻微的"},{"en":"slim","zh":"苗条的"},{"en":"slip","zh":"滑倒"},{"en":"smart","zh":"聪明的"}]],["S [691-720]",[{"en":"smell","zh":"闻"},{"en":"smile","zh":"微笑"},{"en":"smooth","zh":"平滑的"},{"en":"soak","zh":"浸泡"},{"en":"soar","zh":"高飞"},{"en":"social","zh":"社会的"},{"en":"soft","zh":"柔软的"},{"en":"soil","zh":"土壤"},{"en":"solar","zh":"太阳的"},{"en":"solid","zh":"固体的"},{"en":"solve","zh":"解决"},{"en":"someone","zh":"某人"},{"en":"something","zh":"某事"},{"en":"sometimes","zh":"有时"},{"en":"somewhere","zh":"某处"},{"en":"sorry","zh":"抱歉的"},{"en":"sort","zh":"分类"},{"en":"soul","zh":"灵魂"},{"en":"source","zh":"来源"},{"en":"space","zh":"空间"},{"en":"spare","zh":"多余的"},{"en":"spark","zh":"火花"},{"en":"special","zh":"特定的"},{"en":"specific","zh":"明确的"},{"en":"speech","zh":"演讲"},{"en":"speed","zh":"速度"},{"en":"spell","zh":"拼写"},{"en":"spend","zh":"花费"},{"en":"sphere","zh":"球体"},{"en":"spirit","zh":"精神"}]],["S [721-750]",[{"en":"split","zh":"分裂"},{"en":"sponsor","zh":"赞助"},{"en":"spot","zh":"地点"},{"en":"spread","zh":"传播"},{"en":"spring","zh":"春天"},{"en":"square","zh":"正方形"},{"en":"stable","zh":"稳定的"},{"en":"staff","zh":"员工"},{"en":"stage","zh":"舞台"},{"en":"stand","zh":"站"},{"en":"statement","zh":"声明"},{"en":"station","zh":"车站"},{"en":"steady","zh":"稳定的"},{"en":"steal","zh":"偷"},{"en":"steam","zh":"蒸汽"},{"en":"steel","zh":"钢"},{"en":"steep","zh":"陡峭的"},{"en":"steer","zh":"驾驶"},{"en":"stick","zh":"粘"},{"en":"stiff","zh":"僵硬的"},{"en":"stimulus","zh":"刺激"},{"en":"stir","zh":"搅拌"},{"en":"stock","zh":"库存"},{"en":"stomach","zh":"胃"},{"en":"stone","zh":"石头"},{"en":"store","zh":"存储"},{"en":"storm","zh":"暴风"},{"en":"straight","zh":"直接的"},{"en":"strange","zh":"奇怪的"},{"en":"strategy","zh":"策略"}]],["S [751-780]",[{"en":"stream","zh":"河流"},{"en":"street","zh":"街道"},{"en":"strength","zh":"力量"},{"en":"stress","zh":"压力"},{"en":"stretch","zh":"伸展"},{"en":"strict","zh":"严格的"},{"en":"strike","zh":"打击"},{"en":"string","zh":"线"},{"en":"strive","zh":"努力"},{"en":"strong","zh":"强的"},{"en":"structure","zh":"结构"},{"en":"struggle","zh":"斗争"},{"en":"study","zh":"学习"},{"en":"style","zh":"风格"},{"en":"subject","zh":"科目"},{"en":"submit","zh":"提交"},{"en":"substance","zh":"物质"},{"en":"substitute","zh":"替代"},{"en":"subtle","zh":"微妙的"},{"en":"success","zh":"成功"},{"en":"sudden","zh":"突然的"},{"en":"suffer","zh":"遭受"},{"en":"sufficient","zh":"充足的"},{"en":"suggest","zh":"建议"},{"en":"suitable","zh":"合适的"},{"en":"summary","zh":"总结"},{"en":"super","zh":"超级的"},{"en":"supply","zh":"供应"},{"en":"support","zh":"支持"},{"en":"suppose","zh":"假设"}]],["S [781-810]",[{"en":"surface","zh":"表面"},{"en":"surprise","zh":"惊讶"},{"en":"surround","zh":"围绕"},{"en":"survey","zh":"调查"},{"en":"survive","zh":"幸存"},{"en":"suspect","zh":"怀疑"},{"en":"suspend","zh":"暂停"},{"en":"sustain","zh":"维持"},{"en":"swallow","zh":"吞"},{"en":"swear","zh":"发誓"},{"en":"sweat","zh":"汗"},{"en":"sweep","zh":"扫"},{"en":"sweet","zh":"甜的"},{"en":"switch","zh":"切换"},{"en":"symbol","zh":"符号"},{"en":"sympathy","zh":"同情"},{"en":"symptom","zh":"症状"},{"en":"system","zh":"系统"},{"en":"tackle","zh":"处理"},{"en":"talent","zh":"天赋"},{"en":"target","zh":"目标"},{"en":"task","zh":"任务"},{"en":"taste","zh":"味道"},{"en":"technical","zh":"技术的"},{"en":"technique","zh":"技术"},{"en":"technology","zh":"技术"},{"en":"teen","zh":"青少年"},{"en":"telephone","zh":"电话"},{"en":"temperature","zh":"温度"},{"en":"temporary","zh":"暂时的"}]],["T [811-840]",[{"en":"tend","zh":"倾向于"},{"en":"tender","zh":"温柔的"},{"en":"tense","zh":"紧张的"},{"en":"term","zh":"学期"},{"en":"terrible","zh":"糟糕的"},{"en":"text","zh":"文本"},{"en":"theater","zh":"剧院"},{"en":"theme","zh":"主题"},{"en":"theory","zh":"理论"},{"en":"therefore","zh":"因此"},{"en":"thick","zh":"厚的"},{"en":"thin","zh":"薄的"},{"en":"thousand","zh":"千"},{"en":"threat","zh":"威胁"},{"en":"throughout","zh":"遍及"},{"en":"thumb","zh":"拇指"},{"en":"thunder","zh":"雷"},{"en":"ticket","zh":"票"},{"en":"tight","zh":"紧的"},{"en":"tiny","zh":"极小的"},{"en":"tip","zh":"提示"},{"en":"tired","zh":"疲倦的"},{"en":"title","zh":"标题"},{"en":"today","zh":"今天"},{"en":"together","zh":"一起"},{"en":"tomorrow","zh":"明天"},{"en":"tone","zh":"语气"},{"en":"tongue","zh":"舌头"},{"en":"tonight","zh":"今晚"},{"en":"tool","zh":"工具"}]],["T [841-870]",[{"en":"tooth","zh":"牙齿"},{"en":"total","zh":"总计"},{"en":"touch","zh":"触摸"},{"en":"tough","zh":"艰难的"},{"en":"tour","zh":"旅行"},{"en":"tourist","zh":"游客"},{"en":"toward","zh":"朝"},{"en":"tower","zh":"塔"},{"en":"trace","zh":"追踪"},{"en":"track","zh":"轨道"},{"en":"trade","zh":"贸易"},{"en":"tradition","zh":"传统"},{"en":"traffic","zh":"交通"},{"en":"transfer","zh":"转移"},{"en":"transform","zh":"转变"},{"en":"translate","zh":"翻译"},{"en":"transport","zh":"运输"},{"en":"trap","zh":"陷阱"},{"en":"travel","zh":"旅行"},{"en":"treasure","zh":"财富"},{"en":"treat","zh":"对待"},{"en":"trend","zh":"趋势"},{"en":"trial","zh":"试验"},{"en":"tribe","zh":"部落"},{"en":"trick","zh":"诡计"},{"en":"trouble","zh":"麻烦"},{"en":"truck","zh":"卡车"},{"en":"trust","zh":"信任"},{"en":"truth","zh":"真相"},{"en":"tube","zh":"管子"}]],["T [871-900]",[{"en":"tune","zh":"曲调"},{"en":"twin","zh":"双胞胎"},{"en":"twist","zh":"扭曲"},{"en":"typical","zh":"典型的"},{"en":"ugly","zh":"丑的"},{"en":"umbrella","zh":"雨伞"},{"en":"understand","zh":"理解"},{"en":"uniform","zh":"制服"},{"en":"unique","zh":"独特的"},{"en":"unit","zh":"单元"},{"en":"universe","zh":"宇宙"},{"en":"university","zh":"大学"},{"en":"unless","zh":"除非"},{"en":"until","zh":"直到"},{"en":"upper","zh":"上面的"},{"en":"upset","zh":"心烦的"},{"en":"urban","zh":"城市的"},{"en":"urge","zh":"催促"},{"en":"urgent","zh":"紧急的"},{"en":"useful","zh":"有用的"},{"en":"usually","zh":"通常"},{"en":"vacant","zh":"空的"},{"en":"vacation","zh":"假期"},{"en":"valley","zh":"山谷"},{"en":"valuable","zh":"有价值的"},{"en":"variety","zh":"多样"},{"en":"various","zh":"各种各样的"},{"en":"vast","zh":"巨大的"},{"en":"vegetable","zh":"蔬菜"},{"en":"vehicle","zh":"车辆"}]],["V [901-930]",[{"en":"venture","zh":"冒险"},{"en":"verify","zh":"核实"},{"en":"version","zh":"版本"},{"en":"vessel","zh":"船"},{"en":"victim","zh":"受害者"},{"en":"victory","zh":"胜利"},{"en":"video","zh":"视频"},{"en":"view","zh":"观点"},{"en":"village","zh":"村庄"},{"en":"violence","zh":"暴力"},{"en":"virtual","zh":"虚拟的"},{"en":"virus","zh":"病毒"},{"en":"visitor","zh":"访客"},{"en":"vital","zh":"至关重要的"},{"en":"vivid","zh":"生动的"},{"en":"vocabulary","zh":"词汇"},{"en":"volume","zh":"音量"},{"en":"vote","zh":"投票"},{"en":"voyage","zh":"航行"},{"en":"wage","zh":"工资"},{"en":"wander","zh":"漫步"},{"en":"warm","zh":"温暖的"},{"en":"warn","zh":"警告"},{"en":"waste","zh":"浪费"},{"en":"weather","zh":"天气"},{"en":"weave","zh":"编织"},{"en":"wedding","zh":"婚礼"},{"en":"weekend","zh":"周末"},{"en":"weekly","zh":"每周的"},{"en":"weigh","zh":"称重"}]],["W [931-960]",[{"en":"weight","zh":"重量"},{"en":"welcome","zh":"欢迎"},{"en":"welfare","zh":"福利"},{"en":"western","zh":"西方的"},{"en":"wheel","zh":"轮"},{"en":"whenever","zh":"无论何时"},{"en":"whether","zh":"是否"},{"en":"whisper","zh":"低语"},{"en":"whole","zh":"整个的"},{"en":"widespread","zh":"普遍的"},{"en":"width","zh":"宽度"},{"en":"wild","zh":"野生的"},{"en":"willing","zh":"愿意的"},{"en":"window","zh":"窗户"},{"en":"wing","zh":"翅膀"},{"en":"winter","zh":"冬天"},{"en":"wire","zh":"电线"},{"en":"wise","zh":"明智的"},{"en":"withdraw","zh":"撤回"},{"en":"within","zh":"在内部"},{"en":"without","zh":"没有"},{"en":"witness","zh":"见证"},{"en":"wonder","zh":"想知道"},{"en":"wonderful","zh":"精彩的"},{"en":"wool","zh":"羊毛"},{"en":"worker","zh":"工人"},{"en":"world","zh":"世界"},{"en":"worry","zh":"担心"},{"en":"worse","zh":"更差的"},{"en":"worst","zh":"最差的"}]],["W [961-990]",[{"en":"worth","zh":"值得"},{"en":"wound","zh":"伤口"},{"en":"wrap","zh":"包裹"},{"en":"wrong","zh":"错误的"},{"en":"yard","zh":"院子"},{"en":"yesterday","zh":"昨天"},{"en":"yield","zh":"产出"},{"en":"young","zh":"年轻的"},{"en":"youth","zh":"青年"},{"en":"zone","zh":"区域"}]],["H [1-30]",[{"en":"humorous","zh":"幽默的"},{"en":"person","zh":"人"},{"en":"thought","zh":"想法"},{"en":"harmed","zh":"伤害"},{"en":"active","zh":"活跃的"},{"en":"believe","zh":"相信"},{"en":"secret","zh":"秘密"},{"en":"height","zh":"身高"},{"en":"second","zh":"秒"},{"en":"test","zh":"测验"},{"en":"however","zh":"然而"},{"en":"scared","zh":"害怕的"},{"en":"attack","zh":"攻击"},{"en":"brave","zh":"勇敢的"},{"en":"patient","zh":"有耐心的"},{"en":"thoughtful","zh":"体贴的"},{"en":"plastic","zh":"塑料"},{"en":"cheap","zh":"便宜的"},{"en":"environment","zh":"环境"},{"en":"foreign","zh":"外国的"},{"en":"language","zh":"语言"},{"en":"earthquake","zh":"地震"},{"en":"offer","zh":"提供"},{"en":"programme","zh":"计划"},{"en":"attention","zh":"注意"},{"en":"aware","zh":"意识到的"},{"en":"importance","zh":"重要性"},{"en":"develop","zh":"发展"},{"en":"pizza","zh":"比萨"},{"en":"ability","zh":"能力"}]],["A [31-60]",[{"en":"abroad","zh":"国外"},{"en":"accept","zh":"接受"},{"en":"achieve","zh":"达到"},{"en":"advice","zh":"建议"},{"en":"afraid","zh":"害怕的"},{"en":"agree","zh":"同意"},{"en":"allow","zh":"允许"},{"en":"almost","zh":"几乎"},{"en":"already","zh":"已经"},{"en":"animal","zh":"动物"},{"en":"answer","zh":"回答"},{"en":"appear","zh":"出现"},{"en":"army","zh":"军队"},{"en":"around","zh":"周围"},{"en":"arrive","zh":"到达"},{"en":"article","zh":"文章"},{"en":"artist","zh":"艺术家"},{"en":"attend","zh":"参加"},{"en":"avoid","zh":"避免"},{"en":"awake","zh":"醒着的"},{"en":"balance","zh":"平衡"},{"en":"barrier","zh":"障碍"},{"en":"behave","zh":"表现"},{"en":"benefit","zh":"益处"},{"en":"blend","zh":"混合"},{"en":"brief","zh":"简短的"},{"en":"budget","zh":"预算"},{"en":"calculate","zh":"计算"},{"en":"campaign","zh":"运动"},{"en":"cancel","zh":"取消"}]],["C [61-90]",[{"en":"capable","zh":"有能力的"},{"en":"capacity","zh":"能力"},{"en":"career","zh":"事业"},{"en":"casual","zh":"随意的"},{"en":"category","zh":"类别"},{"en":"caution","zh":"谨慎"},{"en":"challenge","zh":"挑战"},{"en":"characteristic","zh":"特征"},{"en":"cheat","zh":"欺骗"},{"en":"chemistry","zh":"化学"},{"en":"circumstance","zh":"环境"},{"en":"claim","zh":"声称"},{"en":"classify","zh":"分类"},{"en":"client","zh":"客户"},{"en":"climate","zh":"气候"},{"en":"colleague","zh":"同事"},{"en":"combine","zh":"结合"},{"en":"comfort","zh":"舒适"},{"en":"command","zh":"命令"},{"en":"commit","zh":"承诺"},{"en":"committee","zh":"委员会"},{"en":"common","zh":"常见的"},{"en":"communicate","zh":"沟通"},{"en":"compare","zh":"比较"},{"en":"compete","zh":"竞争"},{"en":"complain","zh":"抱怨"},{"en":"complete","zh":"完成"},{"en":"complex","zh":"复杂的"},{"en":"component","zh":"组成部分"},{"en":"compose","zh":"组成"}]],["C [91-120]",[{"en":"concentrate","zh":"集中"},{"en":"concept","zh":"概念"},{"en":"concern","zh":"关心"},{"en":"conduct","zh":"实施"},{"en":"confidence","zh":"信心"},{"en":"confirm","zh":"确认"},{"en":"conflict","zh":"冲突"},{"en":"confuse","zh":"困惑"},{"en":"consider","zh":"考虑"},{"en":"consistent","zh":"一贯地"},{"en":"constant","zh":"持续的"},{"en":"construct","zh":"建造"},{"en":"consult","zh":"咨询"},{"en":"consume","zh":"消耗"},{"en":"contain","zh":"包含"},{"en":"contest","zh":"竞赛"},{"en":"context","zh":"上下文"},{"en":"continue","zh":"继续"},{"en":"contract","zh":"合同"},{"en":"contrast","zh":"对比"},{"en":"contribute","zh":"贡献"},{"en":"convince","zh":"说服"},{"en":"cooperate","zh":"合作"},{"en":"coordinate","zh":"协调"},{"en":"create","zh":"创造"},{"en":"creative","zh":"有创造力的"},{"en":"critical","zh":"批判的"},{"en":"culture","zh":"文化"},{"en":"curious","zh":"好奇的"},{"en":"current","zh":"当前的"}]],["D [121-150]",[{"en":"decade","zh":"十年"},{"en":"decide","zh":"决定"},{"en":"declare","zh":"宣布"},{"en":"decline","zh":"下降"},{"en":"decorate","zh":"装饰"},{"en":"decrease","zh":"减少"},{"en":"defeat","zh":"击败"},{"en":"defend","zh":"防卫"},{"en":"define","zh":"定义"},{"en":"degree","zh":"程度"},{"en":"delay","zh":"延迟"},{"en":"deliver","zh":"递送"},{"en":"demand","zh":"要求"},{"en":"deny","zh":"否认"},{"en":"depend","zh":"依靠"},{"en":"depth","zh":"深度"},{"en":"describe","zh":"描述"},{"en":"deserve","zh":"应得"},{"en":"design","zh":"设计"},{"en":"desire","zh":"渴望"},{"en":"despite","zh":"尽管"},{"en":"destroy","zh":"破坏"},{"en":"detail","zh":"细节"},{"en":"detect","zh":"察觉"},{"en":"determine","zh":"决定"},{"en":"device","zh":"设备"},{"en":"devote","zh":"奉献"},{"en":"dialogue","zh":"对话"},{"en":"differ","zh":"不同"},{"en":"digest","zh":"消化"}]]]},"ket":{"label":"KET 核心词汇","groups":[["H [1-30]",[{"en":"humorous","zh":"幽默的"},{"en":"person","zh":"人"},{"en":"thought","zh":"想法"},{"en":"harmed","zh":"伤害"},{"en":"active","zh":"活跃的"},{"en":"believe","zh":"相信"},{"en":"secret","zh":"秘密"},{"en":"height","zh":"身高"},{"en":"second","zh":"秒"},{"en":"test","zh":"测验"},{"en":"however","zh":"然而"},{"en":"scared","zh":"害怕的"},{"en":"attack","zh":"攻击"},{"en":"brave","zh":"勇敢的"},{"en":"patient","zh":"有耐心的"},{"en":"thoughtful","zh":"体贴的"},{"en":"plastic","zh":"塑料"},{"en":"cheap","zh":"便宜的"},{"en":"environment","zh":"环境"},{"en":"foreign","zh":"外国的"},{"en":"language","zh":"语言"},{"en":"earthquake","zh":"地震"},{"en":"offer","zh":"提供"},{"en":"programme","zh":"计划"},{"en":"attention","zh":"注意"},{"en":"aware","zh":"意识到的"},{"en":"importance","zh":"重要性"},{"en":"develop","zh":"发展"},{"en":"pizza","zh":"比萨"},{"en":"ability","zh":"能力"}]],["A [31-60]",[{"en":"abroad","zh":"国外"},{"en":"accept","zh":"接受"},{"en":"achieve","zh":"达到"},{"en":"advice","zh":"建议"},{"en":"afraid","zh":"害怕的"},{"en":"agree","zh":"同意"},{"en":"allow","zh":"允许"},{"en":"almost","zh":"几乎"},{"en":"already","zh":"已经"},{"en":"animal","zh":"动物"},{"en":"answer","zh":"回答"},{"en":"appear","zh":"出现"},{"en":"army","zh":"军队"},{"en":"around","zh":"周围"},{"en":"arrive","zh":"到达"},{"en":"article","zh":"文章"},{"en":"artist","zh":"艺术家"},{"en":"attend","zh":"参加"},{"en":"avoid","zh":"避免"},{"en":"awake","zh":"醒着的"},{"en":"balance","zh":"平衡"},{"en":"barrier","zh":"障碍"},{"en":"behave","zh":"表现"},{"en":"benefit","zh":"益处"},{"en":"blend","zh":"混合"},{"en":"brief","zh":"简短的"},{"en":"budget","zh":"预算"},{"en":"calculate","zh":"计算"},{"en":"campaign","zh":"运动"},{"en":"cancel","zh":"取消"}]],["C [61-90]",[{"en":"capable","zh":"有能力的"},{"en":"capacity","zh":"能力"},{"en":"career","zh":"事业"},{"en":"casual","zh":"随意的"},{"en":"category","zh":"类别"},{"en":"caution","zh":"谨慎"},{"en":"challenge","zh":"挑战"},{"en":"characteristic","zh":"特征"},{"en":"cheat","zh":"欺骗"},{"en":"chemistry","zh":"化学"},{"en":"circumstance","zh":"环境"},{"en":"claim","zh":"声称"},{"en":"classify","zh":"分类"},{"en":"client","zh":"客户"},{"en":"climate","zh":"气候"},{"en":"colleague","zh":"同事"},{"en":"combine","zh":"结合"},{"en":"comfort","zh":"舒适"},{"en":"command","zh":"命令"},{"en":"commit","zh":"承诺"},{"en":"committee","zh":"委员会"},{"en":"common","zh":"常见的"},{"en":"communicate","zh":"沟通"},{"en":"compare","zh":"比较"},{"en":"compete","zh":"竞争"},{"en":"complain","zh":"抱怨"},{"en":"complete","zh":"完成"},{"en":"complex","zh":"复杂的"},{"en":"component","zh":"组成部分"},{"en":"compose","zh":"组成"}]],["C [91-120]",[{"en":"concentrate","zh":"集中"},{"en":"concept","zh":"概念"},{"en":"concern","zh":"关心"},{"en":"conduct","zh":"实施"},{"en":"confidence","zh":"信心"},{"en":"confirm","zh":"确认"},{"en":"conflict","zh":"冲突"},{"en":"confuse","zh":"困惑"},{"en":"consider","zh":"考虑"},{"en":"consistent","zh":"一贯地"},{"en":"constant","zh":"持续的"},{"en":"construct","zh":"建造"},{"en":"consult","zh":"咨询"},{"en":"consume","zh":"消耗"},{"en":"contain","zh":"包含"},{"en":"contest","zh":"竞赛"},{"en":"context","zh":"上下文"},{"en":"continue","zh":"继续"},{"en":"contract","zh":"合同"},{"en":"contrast","zh":"对比"},{"en":"contribute","zh":"贡献"},{"en":"convince","zh":"说服"},{"en":"cooperate","zh":"合作"},{"en":"coordinate","zh":"协调"},{"en":"create","zh":"创造"},{"en":"creative","zh":"有创造力的"},{"en":"critical","zh":"批判的"},{"en":"culture","zh":"文化"},{"en":"curious","zh":"好奇的"},{"en":"current","zh":"当前的"}]],["D [121-150]",[{"en":"decade","zh":"十年"},{"en":"decide","zh":"决定"},{"en":"declare","zh":"宣布"},{"en":"decline","zh":"下降"},{"en":"decorate","zh":"装饰"},{"en":"decrease","zh":"减少"},{"en":"defeat","zh":"击败"},{"en":"defend","zh":"防卫"},{"en":"define","zh":"定义"},{"en":"degree","zh":"程度"},{"en":"delay","zh":"延迟"},{"en":"deliver","zh":"递送"},{"en":"demand","zh":"要求"},{"en":"deny","zh":"否认"},{"en":"depend","zh":"依靠"},{"en":"depth","zh":"深度"},{"en":"describe","zh":"描述"},{"en":"deserve","zh":"应得"},{"en":"design","zh":"设计"},{"en":"desire","zh":"渴望"},{"en":"despite","zh":"尽管"},{"en":"destroy","zh":"破坏"},{"en":"detail","zh":"细节"},{"en":"detect","zh":"察觉"},{"en":"determine","zh":"决定"},{"en":"device","zh":"设备"},{"en":"devote","zh":"奉献"},{"en":"dialogue","zh":"对话"},{"en":"differ","zh":"不同"},{"en":"digest","zh":"消化"}]],["D [151-180]",[{"en":"digital","zh":"数字的"},{"en":"dignity","zh":"尊严"},{"en":"dilemma","zh":"困境"},{"en":"diligent","zh":"勤奋的"},{"en":"dimension","zh":"维度"},{"en":"diminish","zh":"减少"},{"en":"direct","zh":"直接的"},{"en":"disaster","zh":"灾难"},{"en":"discard","zh":"丢弃"},{"en":"discover","zh":"发现"},{"en":"disease","zh":"疾病"},{"en":"dishonest","zh":"不诚实的"},{"en":"dismiss","zh":"解雇"},{"en":"disorder","zh":"混乱"},{"en":"display","zh":"展示"},{"en":"dispute","zh":"争论"},{"en":"dissolve","zh":"溶解"},{"en":"distance","zh":"距离"},{"en":"distinct","zh":"明显的"},{"en":"distribute","zh":"分配"},{"en":"district","zh":"地区"},{"en":"disturb","zh":"打扰"},{"en":"diverse","zh":"多样的"},{"en":"divide","zh":"分割"},{"en":"divorce","zh":"离婚"},{"en":"domestic","zh":"国内的"},{"en":"dominant","zh":"占主导的"},{"en":"doubt","zh":"怀疑"},{"en":"draft","zh":"草稿"},{"en":"dramatic","zh":"戏剧性的"}]]]},"pet":{"label":"PET 核心词汇","groups":[["D [181-210]",[{"en":"duration","zh":"持续"},{"en":"dynamic","zh":"动态的"},{"en":"eager","zh":"渴望的"},{"en":"earn","zh":"赚取"},{"en":"echo","zh":"回声"},{"en":"economy","zh":"经济"},{"en":"edge","zh":"边缘"},{"en":"educate","zh":"教育"},{"en":"effect","zh":"效果"},{"en":"efficient","zh":"高效的"},{"en":"effort","zh":"努力"},{"en":"elbow","zh":"肘"},{"en":"electric","zh":"电的"},{"en":"elegant","zh":"优雅的"},{"en":"element","zh":"元素"},{"en":"eliminate","zh":"消除"},{"en":"embrace","zh":"拥抱"},{"en":"emerge","zh":"出现"},{"en":"emotion","zh":"情感"},{"en":"employ","zh":"雇佣"},{"en":"enable","zh":"使能够"},{"en":"encounter","zh":"遭遇"},{"en":"encourage","zh":"鼓励"},{"en":"endless","zh":"无止境的"},{"en":"endure","zh":"忍耐"},{"en":"energy","zh":"能量"},{"en":"enforce","zh":"执行"},{"en":"engage","zh":"参与"},{"en":"enhance","zh":"提高"},{"en":"enjoy","zh":"享受"}]],["E [211-240]",[{"en":"enlarge","zh":"扩大"},{"en":"ensure","zh":"确保"},{"en":"enterprise","zh":"企业"},{"en":"entertain","zh":"娱乐"},{"en":"enthusiastic","zh":"热情的"},{"en":"entire","zh":"整个的"},{"en":"entry","zh":"入口"},{"en":"equal","zh":"平等的"},{"en":"equip","zh":"装备"},{"en":"erase","zh":"擦除"},{"en":"escape","zh":"逃跑"},{"en":"especially","zh":"尤其"},{"en":"essential","zh":"必要的"},{"en":"establish","zh":"建立"},{"en":"estimate","zh":"估计"},{"en":"evaluate","zh":"评价"},{"en":"evidence","zh":"证据"},{"en":"evident","zh":"明显的"},{"en":"exaggerate","zh":"夸张"},{"en":"exceed","zh":"超过"},{"en":"excel","zh":"擅长"},{"en":"exclude","zh":"排除"},{"en":"excuse","zh":"借口"},{"en":"execute","zh":"执行"},{"en":"exhaust","zh":"耗尽"},{"en":"exhibit","zh":"展览"},{"en":"exist","zh":"存在"},{"en":"expand","zh":"扩张"},{"en":"expect","zh":"期望"},{"en":"expense","zh":"费用"}]],["E [241-270]",[{"en":"experiment","zh":"实验"},{"en":"expertise","zh":"专业知识"},{"en":"explain","zh":"解释"},{"en":"explode","zh":"爆炸"},{"en":"exploit","zh":"利用"},{"en":"explore","zh":"探索"},{"en":"expose","zh":"暴露"},{"en":"extend","zh":"延长"},{"en":"extensive","zh":"广泛的"},{"en":"external","zh":"外部的"},{"en":"extra","zh":"额外的"},{"en":"extraordinary","zh":"非凡的"},{"en":"extreme","zh":"极端的"},{"en":"facility","zh":"设施"},{"en":"factor","zh":"因素"},{"en":"fade","zh":"褪色"},{"en":"faith","zh":"信念"},{"en":"fame","zh":"名声"},{"en":"fashion","zh":"时尚"},{"en":"fatal","zh":"致命的"},{"en":"fatigue","zh":"疲劳"},{"en":"favor","zh":"喜爱"},{"en":"feature","zh":"特征"},{"en":"fee","zh":"费用"},{"en":"fertile","zh":"肥沃的"},{"en":"fiction","zh":"小说"},{"en":"field","zh":"领域"},{"en":"fierce","zh":"凶猛的"},{"en":"figure","zh":"数字"},{"en":"filter","zh":"过滤"}]],["F [271-300]",[{"en":"finance","zh":"金融"},{"en":"finger","zh":"手指"},{"en":"firm","zh":"公司"},{"en":"flag","zh":"旗帜"},{"en":"flash","zh":"闪光"},{"en":"flavor","zh":"风味"},{"en":"flee","zh":"逃跑"},{"en":"flexible","zh":"灵活的"},{"en":"flood","zh":"洪水"},{"en":"flourish","zh":"繁荣"},{"en":"fluid","zh":"流体"},{"en":"focus","zh":"聚焦"},{"en":"foreshow","zh":"预示"},{"en":"formal","zh":"正式的"},{"en":"format","zh":"格式"},{"en":"former","zh":"先前的"},{"en":"fortune","zh":"财富"},{"en":"foundation","zh":"基础"},{"en":"fraction","zh":"分数"},{"en":"fragile","zh":"易碎的"},{"en":"frame","zh":"框架"},{"en":"freeze","zh":"冻结"},{"en":"frequent","zh":"频繁的"},{"en":"friction","zh":"摩擦"},{"en":"front","zh":"前面"},{"en":"frozen","zh":"冰冻的"},{"en":"function","zh":"功能"},{"en":"fund","zh":"资金"},{"en":"funeral","zh":"葬礼"},{"en":"furious","zh":"狂怒的"}]],["F [301-330]",[{"en":"furnish","zh":"布置"},{"en":"further","zh":"进一步"},{"en":"futility","zh":"徒劳"},{"en":"future","zh":"未来"},{"en":"gallery","zh":"画廊"},{"en":"gap","zh":"差距"},{"en":"garage","zh":"车库"},{"en":"gather","zh":"收集"},{"en":"general","zh":"普遍的"},{"en":"generate","zh":"产生"},{"en":"generous","zh":"慷慨的"},{"en":"genuine","zh":"真正的"},{"en":"gesture","zh":"手势"},{"en":"giant","zh":"巨大的"},{"en":"glance","zh":"一瞥"},{"en":"global","zh":"全球的"},{"en":"glory","zh":"荣耀"},{"en":"glow","zh":"发光"},{"en":"goal","zh":"目标"},{"en":"govern","zh":"管理"},{"en":"grace","zh":"优雅"},{"en":"grade","zh":"等级"},{"en":"graduate","zh":"毕业"},{"en":"grain","zh":"谷物"},{"en":"grand","zh":"宏伟的"},{"en":"grant","zh":"授予"},{"en":"graph","zh":"图表"},{"en":"grasp","zh":"抓住"},{"en":"grateful","zh":"感激的"},{"en":"greedy","zh":"贪婪的"}]],["G [331-360]",[{"en":"greet","zh":"问候"},{"en":"grip","zh":"紧握"},{"en":"growth","zh":"增长"},{"en":"guarantee","zh":"保证"},{"en":"guilt","zh":"内疚"},{"en":"habit","zh":"习惯"},{"en":"halt","zh":"停止"},{"en":"handle","zh":"处理"},{"en":"harbor","zh":"港口"},{"en":"harsh","zh":"严厉的"},{"en":"harvest","zh":"收获"},{"en":"hazard","zh":"危险"},{"en":"heal","zh":"治愈"},{"en":"heap","zh":"堆"},{"en":"heart","zh":"心"},{"en":"heavy","zh":"重的"},{"en":"hesitate","zh":"犹豫"},{"en":"highlight","zh":"强调"},{"en":"highway","zh":"公路"},{"en":"hollow","zh":"空的"},{"en":"honest","zh":"诚实的"},{"en":"honey","zh":"蜂蜜"},{"en":"honour","zh":"荣誉"},{"en":"horizon","zh":"地平线"},{"en":"hostile","zh":"有敌意的"},{"en":"humble","zh":"谦虚的"},{"en":"humor","zh":"幽默"},{"en":"hunger","zh":"饥饿"},{"en":"hurry","zh":"匆忙"},{"en":"ideal","zh":"理想的"}]]]}}};
+const PLAZA=[{"id":"p1","name":"大学四级词汇(2016)-A[1-50]","desc":"全国大学英语四级考试词汇（数据来源于考试大纲2016年修订版）","badge":"A 共425个","cls":"c1","words":[{"en":"humorous","zh":"幽默的"},{"en":"person","zh":"人"},{"en":"thought","zh":"想法"},{"en":"harmed","zh":"伤害"},{"en":"active","zh":"活跃的"},{"en":"believe","zh":"相信"},{"en":"secret","zh":"秘密"},{"en":"height","zh":"身高"},{"en":"second","zh":"秒"},{"en":"test","zh":"测验"},{"en":"however","zh":"然而"},{"en":"scared","zh":"害怕的"},{"en":"attack","zh":"攻击"},{"en":"brave","zh":"勇敢的"},{"en":"patient","zh":"有耐心的"},{"en":"thoughtful","zh":"体贴的"},{"en":"plastic","zh":"塑料"},{"en":"cheap","zh":"便宜的"},{"en":"environment","zh":"环境"},{"en":"foreign","zh":"外国的"},{"en":"language","zh":"语言"},{"en":"earthquake","zh":"地震"},{"en":"offer","zh":"提供"},{"en":"programme","zh":"计划"},{"en":"attention","zh":"注意"},{"en":"aware","zh":"意识到的"},{"en":"importance","zh":"重要性"},{"en":"develop","zh":"发展"},{"en":"pizza","zh":"比萨"},{"en":"ability","zh":"能力"}]},{"id":"p2","name":"你好，朋友 Hello, My Friend","desc":"一起来听写吧！Let’s do dictation together!","badge":"","cls":"c2","words":[{"en":"however","zh":"然而"},{"en":"scared","zh":"害怕的"},{"en":"attack","zh":"攻击"},{"en":"brave","zh":"勇敢的"},{"en":"patient","zh":"有耐心的"},{"en":"thoughtful","zh":"体贴的"},{"en":"plastic","zh":"塑料"},{"en":"cheap","zh":"便宜的"},{"en":"environment","zh":"环境"},{"en":"foreign","zh":"外国的"}]},{"id":"p3","name":"日常口语高频词","desc":"生活常用的高频英语口语词汇","badge":"Daily","cls":"c3","words":[{"en":"language","zh":"语言"},{"en":"earthquake","zh":"地震"},{"en":"offer","zh":"提供"},{"en":"programme","zh":"计划"},{"en":"attention","zh":"注意"},{"en":"aware","zh":"意识到的"},{"en":"importance","zh":"重要性"},{"en":"develop","zh":"发展"},{"en":"pizza","zh":"比萨"},{"en":"ability","zh":"能力"}]},{"id":"p4","name":"旅行英语必备词","desc":"出行、住宿、问路的实用词汇","badge":"Travel","cls":"c1","words":[{"en":"abroad","zh":"国外"},{"en":"accept","zh":"接受"},{"en":"achieve","zh":"达到"},{"en":"advice","zh":"建议"},{"en":"afraid","zh":"害怕的"},{"en":"agree","zh":"同意"},{"en":"allow","zh":"允许"},{"en":"almost","zh":"几乎"},{"en":"already","zh":"已经"},{"en":"animal","zh":"动物"}]}];
+const ALLWORDS=[{"en":"humorous","zh":"幽默的"},{"en":"person","zh":"人"},{"en":"thought","zh":"想法"},{"en":"harmed","zh":"伤害"},{"en":"active","zh":"活跃的"},{"en":"believe","zh":"相信"},{"en":"secret","zh":"秘密"},{"en":"height","zh":"身高"},{"en":"second","zh":"秒"},{"en":"test","zh":"测验"},{"en":"however","zh":"然而"},{"en":"scared","zh":"害怕的"},{"en":"attack","zh":"攻击"},{"en":"brave","zh":"勇敢的"},{"en":"patient","zh":"有耐心的"},{"en":"thoughtful","zh":"体贴的"},{"en":"plastic","zh":"塑料"},{"en":"cheap","zh":"便宜的"},{"en":"environment","zh":"环境"},{"en":"foreign","zh":"外国的"},{"en":"language","zh":"语言"},{"en":"earthquake","zh":"地震"},{"en":"offer","zh":"提供"},{"en":"programme","zh":"计划"},{"en":"attention","zh":"注意"},{"en":"aware","zh":"意识到的"},{"en":"importance","zh":"重要性"},{"en":"develop","zh":"发展"},{"en":"pizza","zh":"比萨"},{"en":"ability","zh":"能力"},{"en":"abroad","zh":"国外"},{"en":"accept","zh":"接受"},{"en":"achieve","zh":"达到"},{"en":"advice","zh":"建议"},{"en":"afraid","zh":"害怕的"},{"en":"agree","zh":"同意"},{"en":"allow","zh":"允许"},{"en":"almost","zh":"几乎"},{"en":"already","zh":"已经"},{"en":"animal","zh":"动物"},{"en":"answer","zh":"回答"},{"en":"appear","zh":"出现"},{"en":"army","zh":"军队"},{"en":"around","zh":"周围"},{"en":"arrive","zh":"到达"},{"en":"article","zh":"文章"},{"en":"artist","zh":"艺术家"},{"en":"attend","zh":"参加"},{"en":"avoid","zh":"避免"},{"en":"awake","zh":"醒着的"},{"en":"balance","zh":"平衡"},{"en":"barrier","zh":"障碍"},{"en":"behave","zh":"表现"},{"en":"benefit","zh":"益处"},{"en":"blend","zh":"混合"},{"en":"brief","zh":"简短的"},{"en":"budget","zh":"预算"},{"en":"calculate","zh":"计算"},{"en":"campaign","zh":"运动"},{"en":"cancel","zh":"取消"},{"en":"capable","zh":"有能力的"},{"en":"capacity","zh":"能力"},{"en":"career","zh":"事业"},{"en":"casual","zh":"随意的"},{"en":"category","zh":"类别"},{"en":"caution","zh":"谨慎"},{"en":"challenge","zh":"挑战"},{"en":"characteristic","zh":"特征"},{"en":"cheat","zh":"欺骗"},{"en":"chemistry","zh":"化学"},{"en":"circumstance","zh":"环境"},{"en":"claim","zh":"声称"},{"en":"classify","zh":"分类"},{"en":"client","zh":"客户"},{"en":"climate","zh":"气候"},{"en":"colleague","zh":"同事"},{"en":"combine","zh":"结合"},{"en":"comfort","zh":"舒适"},{"en":"command","zh":"命令"},{"en":"commit","zh":"承诺"},{"en":"committee","zh":"委员会"},{"en":"common","zh":"常见的"},{"en":"communicate","zh":"沟通"},{"en":"compare","zh":"比较"},{"en":"compete","zh":"竞争"},{"en":"complain","zh":"抱怨"},{"en":"complete","zh":"完成"},{"en":"complex","zh":"复杂的"},{"en":"component","zh":"组成部分"},{"en":"compose","zh":"组成"},{"en":"concentrate","zh":"集中"},{"en":"concept","zh":"概念"},{"en":"concern","zh":"关心"},{"en":"conduct","zh":"实施"},{"en":"confidence","zh":"信心"},{"en":"confirm","zh":"确认"},{"en":"conflict","zh":"冲突"},{"en":"confuse","zh":"困惑"},{"en":"consider","zh":"考虑"},{"en":"consistent","zh":"一贯地"},{"en":"constant","zh":"持续的"},{"en":"construct","zh":"建造"},{"en":"consult","zh":"咨询"},{"en":"consume","zh":"消耗"},{"en":"contain","zh":"包含"},{"en":"contest","zh":"竞赛"},{"en":"context","zh":"上下文"},{"en":"continue","zh":"继续"},{"en":"contract","zh":"合同"},{"en":"contrast","zh":"对比"},{"en":"contribute","zh":"贡献"},{"en":"convince","zh":"说服"},{"en":"cooperate","zh":"合作"},{"en":"coordinate","zh":"协调"},{"en":"create","zh":"创造"},{"en":"creative","zh":"有创造力的"},{"en":"critical","zh":"批判的"},{"en":"culture","zh":"文化"},{"en":"curious","zh":"好奇的"},{"en":"current","zh":"当前的"},{"en":"decade","zh":"十年"},{"en":"decide","zh":"决定"},{"en":"declare","zh":"宣布"},{"en":"decline","zh":"下降"},{"en":"decorate","zh":"装饰"},{"en":"decrease","zh":"减少"},{"en":"defeat","zh":"击败"},{"en":"defend","zh":"防卫"},{"en":"define","zh":"定义"},{"en":"degree","zh":"程度"},{"en":"delay","zh":"延迟"},{"en":"deliver","zh":"递送"},{"en":"demand","zh":"要求"},{"en":"deny","zh":"否认"},{"en":"depend","zh":"依靠"},{"en":"depth","zh":"深度"},{"en":"describe","zh":"描述"},{"en":"deserve","zh":"应得"},{"en":"design","zh":"设计"},{"en":"desire","zh":"渴望"},{"en":"despite","zh":"尽管"},{"en":"destroy","zh":"破坏"},{"en":"detail","zh":"细节"},{"en":"detect","zh":"察觉"},{"en":"determine","zh":"决定"},{"en":"device","zh":"设备"},{"en":"devote","zh":"奉献"},{"en":"dialogue","zh":"对话"},{"en":"differ","zh":"不同"},{"en":"digest","zh":"消化"},{"en":"digital","zh":"数字的"},{"en":"dignity","zh":"尊严"},{"en":"dilemma","zh":"困境"},{"en":"diligent","zh":"勤奋的"},{"en":"dimension","zh":"维度"},{"en":"diminish","zh":"减少"},{"en":"direct","zh":"直接的"},{"en":"disaster","zh":"灾难"},{"en":"discard","zh":"丢弃"},{"en":"discover","zh":"发现"},{"en":"disease","zh":"疾病"},{"en":"dishonest","zh":"不诚实的"},{"en":"dismiss","zh":"解雇"},{"en":"disorder","zh":"混乱"},{"en":"display","zh":"展示"},{"en":"dispute","zh":"争论"},{"en":"dissolve","zh":"溶解"},{"en":"distance","zh":"距离"},{"en":"distinct","zh":"明显的"},{"en":"distribute","zh":"分配"},{"en":"district","zh":"地区"},{"en":"disturb","zh":"打扰"},{"en":"diverse","zh":"多样的"},{"en":"divide","zh":"分割"},{"en":"divorce","zh":"离婚"},{"en":"domestic","zh":"国内的"},{"en":"dominant","zh":"占主导的"},{"en":"doubt","zh":"怀疑"},{"en":"draft","zh":"草稿"},{"en":"dramatic","zh":"戏剧性的"},{"en":"duration","zh":"持续"},{"en":"dynamic","zh":"动态的"},{"en":"eager","zh":"渴望的"},{"en":"earn","zh":"赚取"},{"en":"echo","zh":"回声"},{"en":"economy","zh":"经济"},{"en":"edge","zh":"边缘"},{"en":"educate","zh":"教育"},{"en":"effect","zh":"效果"},{"en":"efficient","zh":"高效的"},{"en":"effort","zh":"努力"},{"en":"elbow","zh":"肘"},{"en":"electric","zh":"电的"},{"en":"elegant","zh":"优雅的"},{"en":"element","zh":"元素"},{"en":"eliminate","zh":"消除"},{"en":"embrace","zh":"拥抱"},{"en":"emerge","zh":"出现"},{"en":"emotion","zh":"情感"},{"en":"employ","zh":"雇佣"},{"en":"enable","zh":"使能够"},{"en":"encounter","zh":"遭遇"},{"en":"encourage","zh":"鼓励"},{"en":"endless","zh":"无止境的"},{"en":"endure","zh":"忍耐"},{"en":"energy","zh":"能量"},{"en":"enforce","zh":"执行"},{"en":"engage","zh":"参与"},{"en":"enhance","zh":"提高"},{"en":"enjoy","zh":"享受"},{"en":"enlarge","zh":"扩大"},{"en":"ensure","zh":"确保"},{"en":"enterprise","zh":"企业"},{"en":"entertain","zh":"娱乐"},{"en":"enthusiastic","zh":"热情的"},{"en":"entire","zh":"整个的"},{"en":"entry","zh":"入口"},{"en":"equal","zh":"平等的"},{"en":"equip","zh":"装备"},{"en":"erase","zh":"擦除"},{"en":"escape","zh":"逃跑"},{"en":"especially","zh":"尤其"},{"en":"essential","zh":"必要的"},{"en":"establish","zh":"建立"},{"en":"estimate","zh":"估计"},{"en":"evaluate","zh":"评价"},{"en":"evidence","zh":"证据"},{"en":"evident","zh":"明显的"},{"en":"exaggerate","zh":"夸张"},{"en":"exceed","zh":"超过"},{"en":"excel","zh":"擅长"},{"en":"exclude","zh":"排除"},{"en":"excuse","zh":"借口"},{"en":"execute","zh":"执行"},{"en":"exhaust","zh":"耗尽"},{"en":"exhibit","zh":"展览"},{"en":"exist","zh":"存在"},{"en":"expand","zh":"扩张"},{"en":"expect","zh":"期望"},{"en":"expense","zh":"费用"},{"en":"experiment","zh":"实验"},{"en":"expertise","zh":"专业知识"},{"en":"explain","zh":"解释"},{"en":"explode","zh":"爆炸"},{"en":"exploit","zh":"利用"},{"en":"explore","zh":"探索"},{"en":"expose","zh":"暴露"},{"en":"extend","zh":"延长"},{"en":"extensive","zh":"广泛的"},{"en":"external","zh":"外部的"},{"en":"extra","zh":"额外的"},{"en":"extraordinary","zh":"非凡的"},{"en":"extreme","zh":"极端的"},{"en":"facility","zh":"设施"},{"en":"factor","zh":"因素"},{"en":"fade","zh":"褪色"},{"en":"faith","zh":"信念"},{"en":"fame","zh":"名声"},{"en":"fashion","zh":"时尚"},{"en":"fatal","zh":"致命的"},{"en":"fatigue","zh":"疲劳"},{"en":"favor","zh":"喜爱"},{"en":"feature","zh":"特征"},{"en":"fee","zh":"费用"},{"en":"fertile","zh":"肥沃的"},{"en":"fiction","zh":"小说"},{"en":"field","zh":"领域"},{"en":"fierce","zh":"凶猛的"},{"en":"figure","zh":"数字"},{"en":"filter","zh":"过滤"},{"en":"finance","zh":"金融"},{"en":"finger","zh":"手指"},{"en":"firm","zh":"公司"},{"en":"flag","zh":"旗帜"},{"en":"flash","zh":"闪光"},{"en":"flavor","zh":"风味"},{"en":"flee","zh":"逃跑"},{"en":"flexible","zh":"灵活的"},{"en":"flood","zh":"洪水"},{"en":"flourish","zh":"繁荣"},{"en":"fluid","zh":"流体"},{"en":"focus","zh":"聚焦"},{"en":"foreshow","zh":"预示"},{"en":"formal","zh":"正式的"},{"en":"format","zh":"格式"},{"en":"former","zh":"先前的"},{"en":"fortune","zh":"财富"},{"en":"foundation","zh":"基础"},{"en":"fraction","zh":"分数"},{"en":"fragile","zh":"易碎的"},{"en":"frame","zh":"框架"},{"en":"freeze","zh":"冻结"},{"en":"frequent","zh":"频繁的"},{"en":"friction","zh":"摩擦"},{"en":"front","zh":"前面"},{"en":"frozen","zh":"冰冻的"},{"en":"function","zh":"功能"},{"en":"fund","zh":"资金"},{"en":"funeral","zh":"葬礼"},{"en":"furious","zh":"狂怒的"},{"en":"furnish","zh":"布置"},{"en":"further","zh":"进一步"},{"en":"futility","zh":"徒劳"},{"en":"future","zh":"未来"},{"en":"gallery","zh":"画廊"},{"en":"gap","zh":"差距"},{"en":"garage","zh":"车库"},{"en":"gather","zh":"收集"},{"en":"general","zh":"普遍的"},{"en":"generate","zh":"产生"},{"en":"generous","zh":"慷慨的"},{"en":"genuine","zh":"真正的"},{"en":"gesture","zh":"手势"},{"en":"giant","zh":"巨大的"},{"en":"glance","zh":"一瞥"},{"en":"global","zh":"全球的"},{"en":"glory","zh":"荣耀"},{"en":"glow","zh":"发光"},{"en":"goal","zh":"目标"},{"en":"govern","zh":"管理"},{"en":"grace","zh":"优雅"},{"en":"grade","zh":"等级"},{"en":"graduate","zh":"毕业"},{"en":"grain","zh":"谷物"},{"en":"grand","zh":"宏伟的"},{"en":"grant","zh":"授予"},{"en":"graph","zh":"图表"},{"en":"grasp","zh":"抓住"},{"en":"grateful","zh":"感激的"},{"en":"greedy","zh":"贪婪的"},{"en":"greet","zh":"问候"},{"en":"grip","zh":"紧握"},{"en":"growth","zh":"增长"},{"en":"guarantee","zh":"保证"},{"en":"guilt","zh":"内疚"},{"en":"habit","zh":"习惯"},{"en":"halt","zh":"停止"},{"en":"handle","zh":"处理"},{"en":"harbor","zh":"港口"},{"en":"harsh","zh":"严厉的"},{"en":"harvest","zh":"收获"},{"en":"hazard","zh":"危险"},{"en":"heal","zh":"治愈"},{"en":"heap","zh":"堆"},{"en":"heart","zh":"心"},{"en":"heavy","zh":"重的"},{"en":"hesitate","zh":"犹豫"},{"en":"highlight","zh":"强调"},{"en":"highway","zh":"公路"},{"en":"hollow","zh":"空的"},{"en":"honest","zh":"诚实的"},{"en":"honey","zh":"蜂蜜"},{"en":"honour","zh":"荣誉"},{"en":"horizon","zh":"地平线"},{"en":"hostile","zh":"有敌意的"},{"en":"humble","zh":"谦虚的"},{"en":"humor","zh":"幽默"},{"en":"hunger","zh":"饥饿"},{"en":"hurry","zh":"匆忙"},{"en":"ideal","zh":"理想的"},{"en":"identical","zh":"相同的"},{"en":"identify","zh":"识别"},{"en":"ignore","zh":"忽视"},{"en":"illegal","zh":"非法的"},{"en":"illness","zh":"疾病"},{"en":"imagination","zh":"想象力"},{"en":"imitate","zh":"模仿"},{"en":"immediate","zh":"立即的"},{"en":"immense","zh":"巨大的"},{"en":"impact","zh":"影响"},{"en":"implement","zh":"实施"},{"en":"imply","zh":"暗示"},{"en":"impose","zh":"强加"},{"en":"impression","zh":"印象"},{"en":"improve","zh":"改进"},{"en":"incident","zh":"事件"},{"en":"include","zh":"包含"},{"en":"income","zh":"收入"},{"en":"increase","zh":"增加"},{"en":"indeed","zh":"确实"},{"en":"independent","zh":"独立的"},{"en":"indicate","zh":"表明"},{"en":"individual","zh":"个人"},{"en":"industry","zh":"工业"},{"en":"inevitable","zh":"不可避免的"},{"en":"influence","zh":"影响"},{"en":"inform","zh":"告知"},{"en":"initial","zh":"最初的"},{"en":"injure","zh":"伤害"},{"en":"innocent","zh":"无辜的"},{"en":"inquire","zh":"询问"},{"en":"insist","zh":"坚持"},{"en":"inspect","zh":"检查"},{"en":"inspire","zh":"激发"},{"en":"install","zh":"安装"},{"en":"instance","zh":"例子"},{"en":"instant","zh":"立即的"},{"en":"instead","zh":"代替"},{"en":"institute","zh":"机构"},{"en":"instruct","zh":"指导"},{"en":"instrument","zh":"仪器"},{"en":"insult","zh":"侮辱"},{"en":"insure","zh":"保险"},{"en":"intact","zh":"完整的"},{"en":"internal","zh":"内部的"},{"en":"interpret","zh":"解释"},{"en":"interrupt","zh":"打断"},{"en":"interval","zh":"间隔"},{"en":"introduce","zh":"介绍"},{"en":"invade","zh":"侵略"},{"en":"invent","zh":"发明"},{"en":"invest","zh":"投资"},{"en":"invite","zh":"邀请"},{"en":"involve","zh":"涉及"},{"en":"island","zh":"岛"},{"en":"issue","zh":"问题"},{"en":"jewelry","zh":"珠宝"},{"en":"journey","zh":"旅行"},{"en":"judge","zh":"判断"},{"en":"keen","zh":"热切的"},{"en":"kingdom","zh":"王国"},{"en":"kitchen","zh":"厨房"},{"en":"knowledge","zh":"知识"},{"en":"label","zh":"标签"},{"en":"labor","zh":"劳动"},{"en":"lack","zh":"缺乏"},{"en":"land","zh":"陆地"},{"en":"launch","zh":"发起"},{"en":"lawyer","zh":"律师"},{"en":"layer","zh":"层"},{"en":"league","zh":"联盟"},{"en":"leather","zh":"皮革"},{"en":"lecture","zh":"讲座"},{"en":"legend","zh":"传说"},{"en":"leisure","zh":"闲暇"},{"en":"length","zh":"长度"},{"en":"liberty","zh":"自由"},{"en":"library","zh":"图书馆"},{"en":"license","zh":"执照"},{"en":"lift","zh":"举起"},{"en":"likely","zh":"可能的"},{"en":"limit","zh":"限制"},{"en":"link","zh":"连接"},{"en":"literature","zh":"文学"},{"en":"lively","zh":"活泼的"},{"en":"load","zh":"装载"},{"en":"loan","zh":"贷款"},{"en":"local","zh":"当地的"},{"en":"logic","zh":"逻辑"},{"en":"lonely","zh":"孤独的"},{"en":"loose","zh":"松散的"},{"en":"loss","zh":"损失"},{"en":"loyal","zh":"忠诚的"},{"en":"luxury","zh":"奢侈"},{"en":"machine","zh":"机器"},{"en":"magazine","zh":"杂志"},{"en":"maintain","zh":"维持"},{"en":"major","zh":"主要的"},{"en":"manage","zh":"管理"},{"en":"manner","zh":"方式"},{"en":"manual","zh":"手工的"},{"en":"manufacture","zh":"制造"},{"en":"margin","zh":"边缘"},{"en":"marriage","zh":"婚姻"},{"en":"massive","zh":"巨大的"},{"en":"master","zh":"掌握"},{"en":"material","zh":"材料"},{"en":"mature","zh":"成熟的"},{"en":"maximum","zh":"最大的"},{"en":"mayor","zh":"市长"},{"en":"meanwhile","zh":"同时"},{"en":"measure","zh":"测量"},{"en":"mechanical","zh":"机械的"},{"en":"medium","zh":"中等的"},{"en":"mental","zh":"精神的"},{"en":"mention","zh":"提及"},{"en":"mercy","zh":"仁慈"},{"en":"merit","zh":"优点"},{"en":"mess","zh":"混乱"},{"en":"method","zh":"方法"},{"en":"might","zh":"可能"},{"en":"mild","zh":"温和的"},{"en":"million","zh":"百万"},{"en":"mind","zh":"头脑"},{"en":"minor","zh":"较小的"},{"en":"miracle","zh":"奇迹"},{"en":"mirror","zh":"镜子"},{"en":"mission","zh":"任务"},{"en":"mistake","zh":"错误"},{"en":"mixture","zh":"混合物"},{"en":"mobile","zh":"可移动的"},{"en":"model","zh":"模型"},{"en":"modest","zh":"谦虚的"},{"en":"moment","zh":"时刻"},{"en":"moral","zh":"道德的"},{"en":"motion","zh":"运动"},{"en":"motivate","zh":"激励"},{"en":"mount","zh":"安装"},{"en":"movie","zh":"电影"},{"en":"multiple","zh":"多样的"},{"en":"murder","zh":"谋杀"},{"en":"muscle","zh":"肌肉"},{"en":"museum","zh":"博物馆"},{"en":"mutual","zh":"相互的"},{"en":"mysterious","zh":"神秘的"},{"en":"nail","zh":"钉子"},{"en":"narrow","zh":"狭窄的"},{"en":"nation","zh":"国家"},{"en":"native","zh":"本土的"},{"en":"natural","zh":"自然的"},{"en":"nearby","zh":"附近的"},{"en":"neat","zh":"整洁的"},{"en":"necessary","zh":"必要的"},{"en":"negative","zh":"消极的"},{"en":"neglect","zh":"忽视"},{"en":"neighbor","zh":"邻居"},{"en":"nervous","zh":"紧张的"},{"en":"network","zh":"网络"},{"en":"noble","zh":"高尚的"},{"en":"noise","zh":"噪音"},{"en":"normal","zh":"正常的"},{"en":"northern","zh":"北方的"},{"en":"notice","zh":"通知"},{"en":"novel","zh":"小说"},{"en":"nuclear","zh":"核的"},{"en":"nurse","zh":"护士"},{"en":"obey","zh":"服从"},{"en":"object","zh":"物体"},{"en":"observe","zh":"观察"},{"en":"obtain","zh":"获得"},{"en":"obvious","zh":"明显的"},{"en":"occasion","zh":"场合"},{"en":"occur","zh":"发生"},{"en":"ocean","zh":"海洋"},{"en":"odd","zh":"奇怪的"},{"en":"office","zh":"办公室"},{"en":"official","zh":"官方的"},{"en":"omit","zh":"省略"},{"en":"operate","zh":"操作"},{"en":"opinion","zh":"意见"},{"en":"oppose","zh":"反对"},{"en":"option","zh":"选项"},{"en":"ordinary","zh":"普通的"},{"en":"organ","zh":"器官"},{"en":"organization","zh":"组织"},{"en":"origin","zh":"起源"},{"en":"outer","zh":"外部的"},{"en":"outline","zh":"大纲"},{"en":"output","zh":"输出"},{"en":"overcome","zh":"克服"},{"en":"owe","zh":"欠"},{"en":"owner","zh":"所有者"},{"en":"quality","zh":"质量"},{"en":"quantity","zh":"数量"},{"en":"quarrel","zh":"争吵"},{"en":"quarter","zh":"四分之一"},{"en":"quick","zh":"快的"},{"en":"quiet","zh":"安静的"},{"en":"quit","zh":"放弃"},{"en":"quite","zh":"相当"},{"en":"race","zh":"种族"},{"en":"raise","zh":"举起"},{"en":"range","zh":"范围"},{"en":"rapid","zh":"迅速的"},{"en":"rare","zh":"罕见的"},{"en":"rate","zh":"比率"},{"en":"rather","zh":"相当"},{"en":"reach","zh":"到达"},{"en":"react","zh":"反应"},{"en":"realize","zh":"实现"},{"en":"recall","zh":"回忆"},{"en":"receive","zh":"收到"},{"en":"recent","zh":"最近的"},{"en":"recognize","zh":"认出"},{"en":"recommend","zh":"推荐"},{"en":"recover","zh":"恢复"},{"en":"reduce","zh":"减少"},{"en":"refer","zh":"提及"},{"en":"reflect","zh":"反映"},{"en":"reform","zh":"改革"},{"en":"refuse","zh":"拒绝"},{"en":"regard","zh":"认为"},{"en":"region","zh":"地区"},{"en":"register","zh":"注册"},{"en":"regret","zh":"后悔"},{"en":"regular","zh":"常规的"},{"en":"reject","zh":"拒绝"},{"en":"relax","zh":"放松"},{"en":"release","zh":"释放"},{"en":"reliable","zh":"可靠的"},{"en":"relief","zh":"减轻"},{"en":"religion","zh":"宗教"},{"en":"reluctant","zh":"不情愿的"},{"en":"remain","zh":"保持"},{"en":"remark","zh":"评论"},{"en":"remember","zh":"记得"},{"en":"remind","zh":"提醒"},{"en":"remove","zh":"移除"},{"en":"repair","zh":"修理"},{"en":"repeat","zh":"重复"},{"en":"replace","zh":"取代"},{"en":"reply","zh":"回答"},{"en":"report","zh":"报告"},{"en":"represent","zh":"代表"},{"en":"request","zh":"要求"},{"en":"require","zh":"要求"},{"en":"rescue","zh":"救援"},{"en":"research","zh":"研究"},{"en":"reserve","zh":"保留"},{"en":"resist","zh":"抵抗"},{"en":"resolve","zh":"解决"},{"en":"resource","zh":"资源"},{"en":"respect","zh":"尊重"},{"en":"respond","zh":"回答"},{"en":"responsible","zh":"负责的"},{"en":"restore","zh":"恢复"},{"en":"restrict","zh":"限制"},{"en":"retain","zh":"保留"},{"en":"retire","zh":"退休"},{"en":"reveal","zh":"揭示"},{"en":"review","zh":"复习"},{"en":"revise","zh":"修改"},{"en":"reward","zh":"奖励"},{"en":"rhythm","zh":"节奏"},{"en":"risk","zh":"风险"},{"en":"rival","zh":"对手"},{"en":"role","zh":"角色"},{"en":"rough","zh":"粗糙的"},{"en":"route","zh":"路线"},{"en":"routine","zh":"常规的"},{"en":"rural","zh":"农村的"},{"en":"scale","zh":"规模"},{"en":"scarce","zh":"稀缺的"},{"en":"scatter","zh":"分散"},{"en":"scenery","zh":"景色"},{"en":"schedule","zh":"计划"},{"en":"scheme","zh":"计划"},{"en":"scholar","zh":"学者"},{"en":"science","zh":"科学"},{"en":"scope","zh":"范围"},{"en":"score","zh":"分数"},{"en":"scratch","zh":"抓"},{"en":"seal","zh":"密封"},{"en":"search","zh":"搜索"},{"en":"season","zh":"季节"},{"en":"secure","zh":"安全的"},{"en":"seek","zh":"寻找"},{"en":"seldom","zh":"很少"},{"en":"select","zh":"选择"},{"en":"senior","zh":"年长的"},{"en":"sense","zh":"感觉"},{"en":"sensitive","zh":"敏感的"},{"en":"separate","zh":"分离"},{"en":"series","zh":"系列"},{"en":"serious","zh":"严肃的"},{"en":"serve","zh":"服务"},{"en":"session","zh":"会议"},{"en":"settle","zh":"解决"},{"en":"severe","zh":"严重的"},{"en":"shade","zh":"阴影"},{"en":"shadow","zh":"影子"},{"en":"shake","zh":"摇"},{"en":"shame","zh":"羞耻"},{"en":"shape","zh":"形状"},{"en":"share","zh":"分享"},{"en":"sharp","zh":"锋利的"},{"en":"shelter","zh":"庇护"},{"en":"shift","zh":"转移"},{"en":"shine","zh":"发光"},{"en":"shock","zh":"震惊"},{"en":"shoulder","zh":"肩膀"},{"en":"shrink","zh":"收缩"},{"en":"sight","zh":"视力"},{"en":"signal","zh":"信号"},{"en":"significant","zh":"重要的"},{"en":"silence","zh":"沉默"},{"en":"similar","zh":"相似的"},{"en":"simple","zh":"简单的"},{"en":"sincere","zh":"真诚的"},{"en":"situation","zh":"情况"},{"en":"skill","zh":"技能"},{"en":"skin","zh":"皮肤"},{"en":"skip","zh":"跳过"},{"en":"sleep","zh":"睡"},{"en":"slice","zh":"片"},{"en":"slide","zh":"滑"},{"en":"slight","zh":"轻微的"},{"en":"slim","zh":"苗条的"},{"en":"slip","zh":"滑倒"},{"en":"smart","zh":"聪明的"},{"en":"smell","zh":"闻"},{"en":"smile","zh":"微笑"},{"en":"smooth","zh":"平滑的"},{"en":"soak","zh":"浸泡"},{"en":"soar","zh":"高飞"},{"en":"social","zh":"社会的"},{"en":"soft","zh":"柔软的"},{"en":"soil","zh":"土壤"},{"en":"solar","zh":"太阳的"},{"en":"solid","zh":"固体的"},{"en":"solve","zh":"解决"},{"en":"someone","zh":"某人"},{"en":"something","zh":"某事"},{"en":"sometimes","zh":"有时"},{"en":"somewhere","zh":"某处"},{"en":"sorry","zh":"抱歉的"},{"en":"sort","zh":"分类"},{"en":"soul","zh":"灵魂"},{"en":"source","zh":"来源"},{"en":"space","zh":"空间"},{"en":"spare","zh":"多余的"},{"en":"spark","zh":"火花"},{"en":"special","zh":"特定的"},{"en":"specific","zh":"明确的"},{"en":"speech","zh":"演讲"},{"en":"speed","zh":"速度"},{"en":"spell","zh":"拼写"},{"en":"spend","zh":"花费"},{"en":"sphere","zh":"球体"},{"en":"spirit","zh":"精神"},{"en":"split","zh":"分裂"},{"en":"sponsor","zh":"赞助"},{"en":"spot","zh":"地点"},{"en":"spread","zh":"传播"},{"en":"spring","zh":"春天"},{"en":"square","zh":"正方形"},{"en":"stable","zh":"稳定的"},{"en":"staff","zh":"员工"},{"en":"stage","zh":"舞台"},{"en":"stand","zh":"站"},{"en":"statement","zh":"声明"},{"en":"station","zh":"车站"},{"en":"steady","zh":"稳定的"},{"en":"steal","zh":"偷"},{"en":"steam","zh":"蒸汽"},{"en":"steel","zh":"钢"},{"en":"steep","zh":"陡峭的"},{"en":"steer","zh":"驾驶"},{"en":"stick","zh":"粘"},{"en":"stiff","zh":"僵硬的"},{"en":"stimulus","zh":"刺激"},{"en":"stir","zh":"搅拌"},{"en":"stock","zh":"库存"},{"en":"stomach","zh":"胃"},{"en":"stone","zh":"石头"},{"en":"store","zh":"存储"},{"en":"storm","zh":"暴风"},{"en":"straight","zh":"直接的"},{"en":"strange","zh":"奇怪的"},{"en":"strategy","zh":"策略"},{"en":"stream","zh":"河流"},{"en":"street","zh":"街道"},{"en":"strength","zh":"力量"},{"en":"stress","zh":"压力"},{"en":"stretch","zh":"伸展"},{"en":"strict","zh":"严格的"},{"en":"strike","zh":"打击"},{"en":"string","zh":"线"},{"en":"strive","zh":"努力"},{"en":"strong","zh":"强的"},{"en":"structure","zh":"结构"},{"en":"struggle","zh":"斗争"},{"en":"study","zh":"学习"},{"en":"style","zh":"风格"},{"en":"subject","zh":"科目"},{"en":"submit","zh":"提交"},{"en":"substance","zh":"物质"},{"en":"substitute","zh":"替代"},{"en":"subtle","zh":"微妙的"},{"en":"success","zh":"成功"},{"en":"sudden","zh":"突然的"},{"en":"suffer","zh":"遭受"},{"en":"sufficient","zh":"充足的"},{"en":"suggest","zh":"建议"},{"en":"suitable","zh":"合适的"},{"en":"summary","zh":"总结"},{"en":"super","zh":"超级的"},{"en":"supply","zh":"供应"},{"en":"support","zh":"支持"},{"en":"suppose","zh":"假设"},{"en":"surface","zh":"表面"},{"en":"surprise","zh":"惊讶"},{"en":"surround","zh":"围绕"},{"en":"survey","zh":"调查"},{"en":"survive","zh":"幸存"},{"en":"suspect","zh":"怀疑"},{"en":"suspend","zh":"暂停"},{"en":"sustain","zh":"维持"},{"en":"swallow","zh":"吞"},{"en":"swear","zh":"发誓"},{"en":"sweat","zh":"汗"},{"en":"sweep","zh":"扫"},{"en":"sweet","zh":"甜的"},{"en":"switch","zh":"切换"},{"en":"symbol","zh":"符号"},{"en":"sympathy","zh":"同情"},{"en":"symptom","zh":"症状"},{"en":"system","zh":"系统"},{"en":"tackle","zh":"处理"},{"en":"talent","zh":"天赋"},{"en":"target","zh":"目标"},{"en":"task","zh":"任务"},{"en":"taste","zh":"味道"},{"en":"technical","zh":"技术的"},{"en":"technique","zh":"技术"},{"en":"technology","zh":"技术"},{"en":"teen","zh":"青少年"},{"en":"telephone","zh":"电话"},{"en":"temperature","zh":"温度"},{"en":"temporary","zh":"暂时的"},{"en":"tend","zh":"倾向于"},{"en":"tender","zh":"温柔的"},{"en":"tense","zh":"紧张的"},{"en":"term","zh":"学期"},{"en":"terrible","zh":"糟糕的"},{"en":"text","zh":"文本"},{"en":"theater","zh":"剧院"},{"en":"theme","zh":"主题"},{"en":"theory","zh":"理论"},{"en":"therefore","zh":"因此"},{"en":"thick","zh":"厚的"},{"en":"thin","zh":"薄的"},{"en":"thousand","zh":"千"},{"en":"threat","zh":"威胁"},{"en":"throughout","zh":"遍及"},{"en":"thumb","zh":"拇指"},{"en":"thunder","zh":"雷"},{"en":"ticket","zh":"票"},{"en":"tight","zh":"紧的"},{"en":"tiny","zh":"极小的"},{"en":"tip","zh":"提示"},{"en":"tired","zh":"疲倦的"},{"en":"title","zh":"标题"},{"en":"today","zh":"今天"},{"en":"together","zh":"一起"},{"en":"tomorrow","zh":"明天"},{"en":"tone","zh":"语气"},{"en":"tongue","zh":"舌头"},{"en":"tonight","zh":"今晚"},{"en":"tool","zh":"工具"},{"en":"tooth","zh":"牙齿"},{"en":"total","zh":"总计"},{"en":"touch","zh":"触摸"},{"en":"tough","zh":"艰难的"},{"en":"tour","zh":"旅行"},{"en":"tourist","zh":"游客"},{"en":"toward","zh":"朝"},{"en":"tower","zh":"塔"},{"en":"trace","zh":"追踪"},{"en":"track","zh":"轨道"},{"en":"trade","zh":"贸易"},{"en":"tradition","zh":"传统"},{"en":"traffic","zh":"交通"},{"en":"transfer","zh":"转移"},{"en":"transform","zh":"转变"},{"en":"translate","zh":"翻译"},{"en":"transport","zh":"运输"},{"en":"trap","zh":"陷阱"},{"en":"travel","zh":"旅行"},{"en":"treasure","zh":"财富"},{"en":"treat","zh":"对待"},{"en":"trend","zh":"趋势"},{"en":"trial","zh":"试验"},{"en":"tribe","zh":"部落"},{"en":"trick","zh":"诡计"},{"en":"trouble","zh":"麻烦"},{"en":"truck","zh":"卡车"},{"en":"trust","zh":"信任"},{"en":"truth","zh":"真相"},{"en":"tube","zh":"管子"},{"en":"tune","zh":"曲调"},{"en":"twin","zh":"双胞胎"},{"en":"twist","zh":"扭曲"},{"en":"typical","zh":"典型的"},{"en":"ugly","zh":"丑的"},{"en":"umbrella","zh":"雨伞"},{"en":"understand","zh":"理解"},{"en":"uniform","zh":"制服"},{"en":"unique","zh":"独特的"},{"en":"unit","zh":"单元"},{"en":"universe","zh":"宇宙"},{"en":"university","zh":"大学"},{"en":"unless","zh":"除非"},{"en":"until","zh":"直到"},{"en":"upper","zh":"上面的"},{"en":"upset","zh":"心烦的"},{"en":"urban","zh":"城市的"},{"en":"urge","zh":"催促"},{"en":"urgent","zh":"紧急的"},{"en":"useful","zh":"有用的"},{"en":"usually","zh":"通常"},{"en":"vacant","zh":"空的"},{"en":"vacation","zh":"假期"},{"en":"valley","zh":"山谷"},{"en":"valuable","zh":"有价值的"},{"en":"variety","zh":"多样"},{"en":"various","zh":"各种各样的"},{"en":"vast","zh":"巨大的"},{"en":"vegetable","zh":"蔬菜"},{"en":"vehicle","zh":"车辆"},{"en":"venture","zh":"冒险"},{"en":"verify","zh":"核实"},{"en":"version","zh":"版本"},{"en":"vessel","zh":"船"},{"en":"victim","zh":"受害者"},{"en":"victory","zh":"胜利"},{"en":"video","zh":"视频"},{"en":"view","zh":"观点"},{"en":"village","zh":"村庄"},{"en":"violence","zh":"暴力"},{"en":"virtual","zh":"虚拟的"},{"en":"virus","zh":"病毒"},{"en":"visitor","zh":"访客"},{"en":"vital","zh":"至关重要的"},{"en":"vivid","zh":"生动的"},{"en":"vocabulary","zh":"词汇"},{"en":"volume","zh":"音量"},{"en":"vote","zh":"投票"},{"en":"voyage","zh":"航行"},{"en":"wage","zh":"工资"},{"en":"wander","zh":"漫步"},{"en":"warm","zh":"温暖的"},{"en":"warn","zh":"警告"},{"en":"waste","zh":"浪费"},{"en":"weather","zh":"天气"},{"en":"weave","zh":"编织"},{"en":"wedding","zh":"婚礼"},{"en":"weekend","zh":"周末"},{"en":"weekly","zh":"每周的"},{"en":"weigh","zh":"称重"},{"en":"weight","zh":"重量"},{"en":"welcome","zh":"欢迎"},{"en":"welfare","zh":"福利"},{"en":"western","zh":"西方的"},{"en":"wheel","zh":"轮"},{"en":"whenever","zh":"无论何时"},{"en":"whether","zh":"是否"},{"en":"whisper","zh":"低语"},{"en":"whole","zh":"整个的"},{"en":"widespread","zh":"普遍的"},{"en":"width","zh":"宽度"},{"en":"wild","zh":"野生的"},{"en":"willing","zh":"愿意的"},{"en":"window","zh":"窗户"},{"en":"wing","zh":"翅膀"},{"en":"winter","zh":"冬天"},{"en":"wire","zh":"电线"},{"en":"wise","zh":"明智的"},{"en":"withdraw","zh":"撤回"},{"en":"within","zh":"在内部"},{"en":"without","zh":"没有"},{"en":"witness","zh":"见证"},{"en":"wonder","zh":"想知道"},{"en":"wonderful","zh":"精彩的"},{"en":"wool","zh":"羊毛"},{"en":"worker","zh":"工人"},{"en":"world","zh":"世界"},{"en":"worry","zh":"担心"},{"en":"worse","zh":"更差的"},{"en":"worst","zh":"最差的"},{"en":"worth","zh":"值得"},{"en":"wound","zh":"伤口"},{"en":"wrap","zh":"包裹"},{"en":"wrong","zh":"错误的"},{"en":"yard","zh":"院子"},{"en":"yesterday","zh":"昨天"},{"en":"yield","zh":"产出"},{"en":"young","zh":"年轻的"},{"en":"youth","zh":"青年"},{"en":"zone","zh":"区域"}];
 
 const $ = id => document.getElementById(id);
-let words = [];            // [{en, zh}]
-let session = { active:false, idx:0, timer:null, repeat:2, gap:5000, number:true, zh:false };
-let spokenSeen = {};       // id -> true
+function toast(msg,ms){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',ms||2000);}
+function overlay(on,text){$('overlay').classList.toggle('hidden',!on);if(text)$('overlayText').textContent=text;}
 
-/* ---------- 视图 ---------- */
-function showView(id) {
-  ['setupView','dictView','resultView'].forEach(v => $(v).classList.toggle('hidden', v !== id));
-}
+const KEY={ok:'dict_ok_v1',wrong:'dict_wrong_v1',fav:'dict_fav_v1',progress:'dict_progress_v1',settings:'dict_settings_v1',checkin:'dict_checkin_v1',recent:'dict_recent_v1'};
+function load(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v==null?def:v;}catch(e){return def;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast('本地存储不可用');}}
+let okList=load(KEY.ok,[]),wrongList=load(KEY.wrong,[]),favList=load(KEY.fav,[]);
+let progress=load(KEY.progress,{}),recent=load(KEY.recent,[]);
+let settings=load(KEY.settings,{repeat:2,gap:5,rate:1,number:true,zh:false,lang:'英语',uiLang:'简体中文'});
+let checkin=load(KEY.checkin,{last:'',streak:0,today:0,todayDate:'',right:0,wrong:0});
+const wkey=w=>(w.en||'').toLowerCase();
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function yesterdayStr(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function checkinCount(n){const t=todayStr();if(checkin.todayDate!==t){checkin.today=0;checkin.todayDate=t;}checkin.today+=n;if(checkin.last!==t){checkin.streak=(checkin.last===yesterdayStr())?checkin.streak+1:1;checkin.last=t;}save(KEY.checkin,checkin);}
 
-/* ---------- 通用 ---------- */
-function toast(msg, ms) {
-  const t = $('toast'); t.textContent = msg; t.style.display = 'block';
-  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms || 2200);
-}
-function overlay(on, text) {
-  $('overlay').classList.toggle('hidden', !on);
-  if (text) $('overlayText').textContent = text;
-}
+const PAGES=['tabHome','tabRecord','tabMine','viewPlaza','viewTextbook','viewExam','viewMyTasks','viewMyWords','viewSettings','viewOcrEdit','dictView','resultView'];
+const TABS=['tabHome','tabRecord','tabMine'];
+function showPage(id){PAGES.forEach(p=>$(p).classList.toggle('hidden',p!==id));$('tabbar').classList.toggle('hidden',!TABS.includes(id));if(TABS.includes(id))document.querySelectorAll('#tabbar div').forEach(d=>d.classList.toggle('on',d.dataset.tab===id));
+  if(id==='tabRecord')renderRecords();if(id==='tabMine')renderMine();if(id==='viewMyTasks')renderMyTasks();if(id==='viewMyWords')renderMyWords();if(id==='viewPlaza')renderPlaza();if(id==='viewSettings')renderSettings();}
+function switchTab(id){showPage(id);}
+function backHome(){showPage('tabHome');}
 
-/* ---------- 词表解析 ---------- */
-function parseLines() {
-  const out = []; const seen = new Set();
-  $('wordList').value.split(/\r?\n/).forEach(line => {
-    const enArr = line.match(/[A-Za-z][A-Za-z'\u2019-]*/g);
-    if (!enArr) return;
-    const en = enArr[0].replace(/\u2019/g, "'");
-    const key = en.toLowerCase();
-    if (seen.has(key)) return;
-    seen.add(key);
-    const zhArr = line.match(/[\u4e00-\u9fa5]+/g);
-    out.push({ en: en, zh: zhArr ? zhArr.join(' ') : '' });
-  });
-  words = out;
-  $('wordCount').textContent = '已载入 ' + words.length + ' 个单词';
-}
-$('wordList').addEventListener('input', parseLines);
-$('wordList').value = DEFAULT_WORDS;
-parseLines();
+function updateStats(){$('hStreak').textContent=checkin.streak||0;$('hToday').textContent=checkin.today||0;const tot=(checkin.right||0)+(checkin.wrong||0);$('hAcc').textContent=tot?Math.round(checkin.right/tot*100)+'%':'--';$('rCorrect').textContent=okList.length;$('rWrong').textContent=wrongList.length;$('rFav').textContent=favList.length;}
 
-/* ---------- TTS 桥接 ---------- */
-function updateTtsState(ok) {
-  const el = $('ttsState');
-  if (ok) { el.textContent = '✅ 语音引擎已就绪'; el.className = 'ttsState ok'; }
-  else { el.textContent = '⚠️ 未找到系统 TTS 引擎，无法朗读'; el.className = 'ttsState bad'; }
-}
-window.__ttsReady = updateTtsState;
-// 页面加载后主动查询一次，避免 TTS 初始化早于页面 JS 完成导致状态丢失
-function queryTtsState() {
-  let ok = false;
-  try { ok = AndroidBridge.isTtsReady(); } catch (e) { ok = false; }
-  updateTtsState(ok);
-}
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', queryTtsState);
-} else {
-  queryTtsState();
-}
-window.__ttsState = (state, id) => {
-  if (!session.active || state !== 'done') return;
-  if (id === session.idx + ':w' + (session.repeat - 1)) {
-    clearTimeout(session.timer);
-    session.timer = setTimeout(() => advance(), session.gap);
-  }
-};
+function parseWordsFromText(text){const out=[],seen=new Set();text.split(/\r?\n/).forEach(line=>{const arr=line.match(/[A-Za-z][A-Za-z'\u2019-]*/g);if(!arr)return;const en=arr[0].replace(/\u2019/g,"'"),key=en.toLowerCase();if(seen.has(key))return;seen.add(key);const zh=(line.match(/[\u4e00-\u9fa5]+/g)||[]).join(' ');out.push({en,zh});});return out;}
+function parseEdit(){const out=parseWordsFromText($('wordList').value);$('wordCount').textContent='已载入 '+out.length+' 个单词';return out;}
 
-/* ---------- 分类记录（持久化保存） ---------- */
-const KEY_OK = 'dict_ok_v1', KEY_WRONG = 'dict_wrong_v1';
-function loadRecords(key) {
-  try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; }
-  catch (e) { return []; }
-}
-function saveRecords(key, arr) {
-  try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) { toast('保存失败：本地存储不可用'); }
-}
-let okList = loadRecords(KEY_OK), wrongList = loadRecords(KEY_WRONG);
-const wkey = w => (w.en || '').toLowerCase();
+function taskCard(t){const p=progress[t.id]||{correct:0,total:t.words.length};const total=p.total||t.words.length,correct=p.correct||0;return '<div class="task-card '+t.cls+'" onclick="openTask(\''+t.id+'\')"><div class="badge">'+correct+' / '+total+'</div><h3>'+t.name+'</h3><p>'+t.desc+'</p><div class="foot"><span>'+(t.badge||'点击开始听写')+'</span><span>▶ 听写</span></div></div>';}
+function renderPlaza(){$('plazaList').innerHTML=PLAZA.map(taskCard).join('');}
 
-function classify(w, kind) {
-  okList = okList.filter(x => wkey(x) !== wkey(w));
-  wrongList = wrongList.filter(x => wkey(x) !== wkey(w));
-  const rec = { en: w.en, zh: w.zh || '', ts: Date.now() };
-  (kind === 'ok' ? okList : wrongList).push(rec);
-  saveRecords(KEY_OK, okList);
-  saveRecords(KEY_WRONG, wrongList);
-  updateCategoryUI();
-  toast(kind === 'ok' ? '已存入「已听写ok」' : '已存入「错误」');
-  return kind;
-}
-function currentKind(w) {
-  if (okList.some(x => wkey(x) === wkey(w))) return 'ok';
-  if (wrongList.some(x => wkey(x) === wkey(w))) return 'wrong';
-  return '';
-}
-function updateCategoryUI() {
-  $('okCount').textContent = okList.length;
-  $('wrongCount').textContent = wrongList.length;
-  const chips = (arr, cls) => arr.map(w =>
-    '<span class="chip ' + cls + '">' + escapeHtml(w.en) + (w.zh ? ' ' + escapeHtml(w.zh) : '') + '</span>').join('');
-  $('catLists').innerHTML =
-    '<div class="catGroup">已听写ok：' + (chips(okList, '') || '（无）') + '</div>' +
-    '<div class="catGroup">错误：' + (chips(wrongList, 'w') || '（无）') + '</div>';
-}
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-}
-function clearRecords() {
-  // WebView 默认不弹 confirm，用「再点一次」确认
-  const btn = document.querySelector('.catActions .btn.ghost');
-  if (btn.dataset.armed !== '1') {
-    btn.dataset.armed = '1';
-    btn.textContent = '再点一次确认清空';
-    toast('再点一次「清空记录」确认');
-    return;
-  }
-  btn.dataset.armed = '';
-  btn.textContent = '清空记录';
-  okList = []; wrongList = [];
-  saveRecords(KEY_OK, okList); saveRecords(KEY_WRONG, wrongList);
-  updateCategoryUI();
-  toast('分类记录已清空');
-}
-function dictateCategory(kind) {
-  const list = kind === 'wrong' ? wrongList : okList;
-  if (!list.length) { toast(kind === 'wrong' ? '错误列表为空' : '已听写ok列表为空'); return; }
-  $('wordList').value = list.map(w => w.zh ? w.en + ' ' + w.zh : w.en).join('\n');
-  parseLines();
-  toast('已载入 ' + list.length + ' 个单词，开始听写');
-  startDictation();
-}
-updateCategoryUI();
+let tbLevel='primary',tbGrade='';
+function setTextbookLevel(lv){tbLevel=lv;tbGrade='';document.querySelectorAll('.side .tabs button[data-lv]').forEach(b=>b.classList.toggle('on',b.dataset.lv===lv));renderTextbook();}
+function renderTextbook(){const bank=BANK.textbook[tbLevel],grades=Object.keys(bank.grades);if(!tbGrade)tbGrade=grades[0];$('tbGrades').innerHTML=grades.map(g=>'<div class="'+(g===tbGrade?'on':'')+'" onclick="pickGrade(\''+g+'\')">'+g+'</div>').join('');$('tbHint').textContent='教材版本：'+bank.label;
+  $('tbUnits').innerHTML=bank.grades[tbGrade].map((u,i)=>{const id='tb_'+tbLevel+'_'+tbGrade+'_'+i;const ws=u[1];return '<div class="unit" onclick="runById(\''+id+'\')"><h4>'+u[0]+'</h4><p>'+(progress[id]?progress[id].correct+'/'+ws.length:'0/'+ws.length)+' · '+ws.length+' 词</p></div>';}).join('');}
+function pickGrade(g){tbGrade=g;renderTextbook();}
+window._lookup={};
+function registerTask(id,name,words){window._lookup[id]={name:name,words:words};}
 
-/* ---------- OCR ---------- */
-function handleFile(input) {
-  const f = input.files && input.files[0];
-  if (!f) return;
-  overlay(true, '正在识别手写单词…');
-  const img = new Image();
-  img.onload = () => {
-    const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
-    const c = document.createElement('canvas');
-    c.width = Math.round(img.width * scale);
-    c.height = Math.round(img.height * scale);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    const p = $('preview'); p.src = c.toDataURL('image/jpeg', 0.85); p.style.display = 'block';
-    AndroidBridge.recognize(c.toDataURL('image/jpeg', 0.9));
-    URL.revokeObjectURL(img.src);
-    input.value = '';
-  };
-  img.onerror = () => { overlay(false); toast('图片读取失败'); };
-  img.src = URL.createObjectURL(f);
-}
-$('camInput').addEventListener('change', () => handleFile($('camInput')));
-$('galInput').addEventListener('change', () => handleFile($('galInput')));
+let exKey='cet4',exLetter='';
+function setExam(k){exKey=k;exLetter='';document.querySelectorAll('.side .tabs button[data-ex]').forEach(b=>b.classList.toggle('on',b.dataset.ex===k));renderExam();}
+function renderExam(){const bank=BANK.exam[exKey],groups=bank.groups;const letters=[];groups.forEach(g=>{const l=g[0][0];if(letters.indexOf(l)<0)letters.push(l);});$('exLetters').innerHTML=letters.map(l=>'<div class="'+(exLetter===l?'on':'')+'" onclick="pickLetter(\''+l+'\')">'+l+'</div>').join('');const cur=exLetter||letters[0];$('exHint').textContent='教材版本：'+bank.label;
+  $('exGroups').innerHTML=groups.filter(g=>g[0][0]===cur).map(g=>{const id='ex_'+exKey+'_'+g[0].replace(/[^A-Za-z0-9]/g,'');registerTask(id,g[0],g[1]);return '<div class="unit" onclick="runById(\''+id+'\')"><h4>'+g[0]+'</h4><p>'+(progress[id]?progress[id].correct+'/'+g[1].length:'0/'+g[1].length)+' · 共'+g[1].length+'个</p></div>';}).join('');}
+function pickLetter(l){exLetter=l;renderExam();}
 
-window.__ocrResult = jsonStr => {
-  let r;
-  try { r = JSON.parse(jsonStr); } catch (e) { r = { error: '结果解析失败' }; }
-  overlay(false);
-  if (r.error) { toast('识别失败：' + r.error, 3200); return; }
-  const parsed = parseOcrText(r.text || '');
-  if (!parsed.length) { toast('未识别到英文单词，请重拍或手动输入', 3200); return; }
-  $('wordList').value = parsed.map(w => w.zh ? w.en + ' ' + w.zh : w.en).join('\n');
-  parseLines();
-  toast('识别到 ' + parsed.length + ' 个单词，可手动校对后开始听写', 3200);
-};
-function parseOcrText(text) {
-  const out = []; const seen = new Set();
-  text.split(/\r?\n/).forEach(line => {
-    const enArr = line.match(/[A-Za-z][A-Za-z'\u2019-]*/g);
-    if (!enArr) return;
-    const en = enArr[0].replace(/\u2019/g, "'");
-    const key = en.toLowerCase();
-    if (seen.has(key)) return;
-    seen.add(key);
-    const zhArr = line.match(/[\u4e00-\u9fa5]+/g);
-    out.push({ en: en, zh: zhArr ? zhArr.join(' ') : '' });
-  });
-  return out;
-}
+let currentTask={id:'',name:'',words:[]};
+function openTask(id){const t=PLAZA.find(x=>x.id===id);if(t)runTask(id,t.name,t.words);}
+function runById(id){const t=window._lookup[id];if(t)runTask(id,t.name,t.words);else toast('词表未加载');}
+function runTask(id,name,words){registerTask(id,name,words);currentTask={id:id,name:name,words:words};startWithWords(words);}
+function startQuickDictation(){const txt=$('quickInput').value.trim();if(!txt){toast('请输入要听写的单词');return;}const ws=parseWordsFromText(txt.replace(/[,，]/g,'\n'));if(!ws.length){toast('未识别到英文单词');return;}currentTask={id:'quick_'+Date.now(),name:'快速听写',words:ws};startWithWords(ws);}
+function startDictationFromEdit(){const ws=parseEdit();if(!ws.length){toast('词表为空');return;}currentTask={id:currentTask.id||('ocr_'+Date.now()),name:currentTask.name||'拍照取词',words:ws};startWithWords(ws);}
 
-/* ---------- 听写流程 ---------- */
-function startDictation() {
-  parseLines();
-  if (!words.length) { toast('词表为空，请先导入或输入单词'); return; }
-  if (!AndroidBridge.isTtsReady()) { toast('语音引擎未就绪，请稍候或重启应用'); return; }
-  session = {
-    active: true, idx: 0, timer: null,
-    repeat: parseInt($('optRepeat').value, 10),
-    gap: parseInt($('optGap').value, 10) * 1000,
-    number: $('optNumber').checked,
-    zh: $('optZh').checked
-  };
-  AndroidBridge.setSpeechRate(parseFloat($('optRate').value));
-  showView('dictView');
-  speakCurrent();
-}
-function speakCurrent() {
-  const w = words[session.idx];
-  $('dvProgress').textContent = (session.idx + 1) + ' / ' + words.length;
-  $('dvHint').textContent = session.zh && w.zh ? w.zh : '';
-  $('dvBig').textContent = '🔊';
-  clearTimeout(session.timer);
-  AndroidBridge.stopTts();
-  if (session.number) AndroidBridge.speak('Number ' + (session.idx + 1) + '.', session.idx + ':n');
-  for (let r = 0; r < session.repeat; r++) AndroidBridge.speak(w.en, session.idx + ':w' + r);
-}
-function advance() {
-  if (!session.active) return;
-  session.idx++;
-  if (session.idx >= words.length) { finishDictation(); return; }
-  speakCurrent();
-}
-function replayWord() { if (session.active) speakCurrent(); }
-function nextWord(user) {
-  if (!session.active && !user) return;
-  clearTimeout(session.timer);
-  AndroidBridge.stopTts();
-  session.idx++;
-  if (session.idx >= words.length) { finishDictation(); return; }
-  speakCurrent();
-}
-function prevWord() {
-  if (!session.active) return;
-  clearTimeout(session.timer);
-  AndroidBridge.stopTts();
-  if (session.idx > 0) session.idx--;
-  speakCurrent();
-}
-function stopDictation() {
-  session.active = false;
-  clearTimeout(session.timer);
-  AndroidBridge.stopTts();
-  showView('setupView');
-  toast('已停止听写');
-}
-function finishDictation() {
-  session.active = false;
-  AndroidBridge.stopTts();
-  const list = $('resultList');
-  list.innerHTML = '';
-  words.forEach((w, i) => {
-    const d = document.createElement('div');
-    d.className = 'item';
-    const en = document.createElement('span'); en.className = 'en'; en.textContent = w.en;
-    const zh = document.createElement('span'); zh.className = 'zh'; zh.textContent = w.zh;
-    const re = document.createElement('button'); re.className = 're'; re.textContent = '重听';
-    re.onclick = () => AndroidBridge.speak(w.en, 'replay' + i);
-    const okb = document.createElement('button'); okb.className = 'mark okbtn'; okb.textContent = '✓ 正确';
-    const wkb = document.createElement('button'); wkb.className = 'mark wrongbtn'; wkb.textContent = '✗ 错误';
-    function paint() {
-      const k = currentKind(w);
-      d.className = 'item' + (k === 'ok' ? ' ok' : k === 'wrong' ? ' wrong' : '');
-      okb.classList.toggle('sel', k === 'ok');
-      wkb.classList.toggle('sel', k === 'wrong');
-    }
-    okb.onclick = () => { classify(w, 'ok'); paint(); };
-    wkb.onclick = () => { classify(w, 'wrong'); paint(); };
-    paint();
-    d.appendChild(en); d.appendChild(zh);
-    d.appendChild(okb); d.appendChild(wkb); d.appendChild(re);
-    list.appendChild(d);
-  });
-  showView('resultView');
-  toast('全部听写完成，共 ' + words.length + ' 个单词；核对后点 ✓/✗ 归类');
-}
+let session={active:false,idx:0,timer:null,repeat:2,gap:5000,number:true,zh:false};
+function startWithWords(ws){if(!ws.length){toast('没有可听写的单词');return;}if(!AndroidBridge.isTtsReady()){toast('语音引擎未就绪，请稍候');return;}session={active:true,idx:0,timer:null,repeat:settings.repeat,gap:settings.gap*1000,number:settings.number,zh:settings.zh};AndroidBridge.setSpeechRate(settings.rate);checkinCount(ws.length);showPage('dictView');speakCurrent();}
+function speakCurrent(){const w=currentTask.words[session.idx];$('dvProgress').textContent=(session.idx+1)+' / '+currentTask.words.length;$('dvHint').textContent=session.zh&&w.zh?w.zh:'';$('dvBig').textContent='🔊';clearTimeout(session.timer);AndroidBridge.stopTts();if(session.number)AndroidBridge.speak('Number '+(session.idx+1)+'.',session.idx+':n');for(let r=0;r<session.repeat;r++)AndroidBridge.speak(w.en,session.idx+':w'+r);}
+function advance(){if(!session.active)return;session.idx++;if(session.idx>=currentTask.words.length){finishDictation();return;}speakCurrent();}
+function replayWord(){if(session.active)speakCurrent();}
+function nextWord(user){if(!session.active&&!user)return;clearTimeout(session.timer);AndroidBridge.stopTts();session.idx++;if(session.idx>=currentTask.words.length){finishDictation();return;}speakCurrent();}
+function prevWord(){if(!session.active)return;clearTimeout(session.timer);AndroidBridge.stopTts();if(session.idx>0)session.idx--;speakCurrent();}
+function stopDictation(){session.active=false;clearTimeout(session.timer);AndroidBridge.stopTts();backHome();toast('已停止听写');}
+
+function classify(w,kind){okList=okList.filter(x=>wkey(x)!==wkey(w));wrongList=wrongList.filter(x=>wkey(x)!==wkey(w));const rec={en:w.en,zh:w.zh||'',ts:Date.now()};(kind==='ok'?okList:wrongList).push(rec);save(KEY.ok,okList);save(KEY.wrong,wrongList);if(kind==='ok')checkin.right++;else checkin.wrong++;save(KEY.checkin,checkin);updateStats();toast(kind==='ok'?'✓ 已存入「已听写ok」':'✗ 已存入「错误」');return kind;}
+function toggleFav(w){const i=favList.findIndex(x=>wkey(x)===wkey(w));if(i>=0){favList.splice(i,1);toast('已取消收藏');}else{favList.push({en:w.en,zh:w.zh||''});toast('☆ 已收藏');}save(KEY.fav,favList);updateStats();return i<0;}
+function isFav(w){return favList.some(x=>wkey(x)===wkey(w));}
+function currentKind(w){if(okList.some(x=>wkey(x)===wkey(w)))return 'ok';if(wrongList.some(x=>wkey(x)===wkey(w)))return 'wrong';return '';}
+
+function finishDictation(){session.active=false;AndroidBridge.stopTts();
+  if(currentTask.id){const okCount=currentTask.words.filter(w=>okList.some(x=>wkey(x)===wkey(w))).length;progress[currentTask.id]={correct:okCount,total:currentTask.words.length,ts:Date.now()};save(KEY.progress,progress);recent.unshift({id:currentTask.id,name:currentTask.name,correct:okCount,total:currentTask.words.length,date:todayStr()});recent=recent.slice(0,20);save(KEY.recent,recent);}
+  const list=$('resultList');list.innerHTML='';
+  currentTask.words.forEach((w,i)=>{const d=document.createElement('div');d.className='item';const en=document.createElement('span');en.className='en';en.textContent=w.en;const zh=document.createElement('span');zh.className='zh';zh.textContent=w.zh;
+    const okb=document.createElement('button');okb.className='mark okbtn';okb.textContent='✓ 正确';const wkb=document.createElement('button');wkb.className='mark wrongbtn';wkb.textContent='✗ 错误';const fvb=document.createElement('button');fvb.className='mark fav';fvb.textContent=isFav(w)?'★':'☆';const re=document.createElement('button');re.className='mini';re.textContent='重听';
+    re.onclick=()=>AndroidBridge.speak(w.en,'replay'+i);okb.onclick=()=>{classify(w,'ok');paint();};wkb.onclick=()=>{classify(w,'wrong');paint();};fvb.onclick=()=>{toggleFav(w);fvb.textContent=isFav(w)?'★':'☆';};
+    function paint(){const k=currentKind(w);d.className='item'+(k==='ok'?' ok':k==='wrong'?' wrong':'');okb.classList.toggle('sel',k==='ok');wkb.classList.toggle('sel',k==='wrong');}
+    paint();d.appendChild(en);d.appendChild(zh);d.appendChild(okb);d.appendChild(wkb);d.appendChild(fvb);d.appendChild(re);list.appendChild(d);});
+  updateStats();showPage('resultView');toast('听写完成，共 '+currentTask.words.length+' 词；点 ✓/✗ 归类');}
+function dictateWrongOfTask(){const wrong=currentTask.words.filter(w=>currentKind(w)==='wrong');if(!wrong.length){toast('本次没有错误词');return;}currentTask={id:'wrong_'+Date.now(),name:'错误词复习',words:wrong};startWithWords(wrong);}
+
+function renderRecords(){const kw=($('recordSearch').value||'').toLowerCase();const tasks=PLAZA.slice();Object.keys(progress).forEach(id=>{if(!tasks.some(t=>t.id===id)){const l=window._lookup[id];tasks.push({id:id,name:l?l.name:id,desc:'已听写任务',badge:'',cls:'c3',words:l?l.words:[]});}});
+  const filtered=tasks.filter(t=>!kw||t.name.toLowerCase().includes(kw)||t.words.some(w=>w.en.toLowerCase().includes(kw)));
+  $('recordTasks').innerHTML=filtered.length?filtered.map(t=>{const p=progress[t.id]||{correct:0,total:t.words.length};return '<div class="item"><span class="en">'+t.name+'</span><span class="zh">'+(p.correct||0)+'/'+(p.total||0)+'</span></div>';}).join(''):'<div style="color:var(--muted);font-size:13px">无匹配任务</div>';
+  $('recordRecent').innerHTML=recent.length?recent.map(r=>'<div class="item"><span class="en">'+r.name+'</span><span class="zh">'+r.correct+'/'+r.total+' · '+r.date+'</span></div>').join(''):'<div style="color:var(--muted);font-size:13px">暂无听写记录</div>';}
+function renderMine(){$('mUiLang').textContent=(settings.uiLang||'简体中文')+' ›';$('mLang').textContent=(settings.lang||'英语')+' ›';}
+function renderMyTasks(){const ids=Object.keys(progress);$('myTaskList').innerHTML=ids.length?ids.map(id=>{const p=progress[id],l=window._lookup[id];return '<div class="item"><span class="en">'+(l?l.name:id)+'</span><span class="zh">'+p.correct+'/'+p.total+'</span></div>';}).join(''):'<div style="color:var(--muted);font-size:13px">暂无任务单</div>';}
+function renderMyWords(){$('mwOk').textContent=okList.length;$('mwWrong').textContent=wrongList.length;$('mwFav').textContent=favList.length;const rows=arr=>arr.length?arr.map(w=>'<div class="item"><span class="en">'+w.en+'</span><span class="zh">'+(w.zh||'')+'</span></div>').join(''):'<div style="color:var(--muted);font-size:13px">（无）</div>';$('mwOkList').innerHTML=rows(okList);$('mwWrongList').innerHTML=rows(wrongList);$('mwFavList').innerHTML=rows(favList);}
+function renderSettings(){$('optRepeat').value=settings.repeat;$('optGap').value=settings.gap;$('optRate').value=settings.rate;$('optNumber').checked=settings.number;$('optZh').checked=settings.zh;$('optLang').value=settings.lang||'英语';$('optUiZh').checked=(settings.uiLang||'简体中文')==='简体中文';}
+function saveSettings(){settings={repeat:+$('optRepeat').value,gap:+$('optGap').value,rate:+$('optRate').value,number:$('optNumber').checked,zh:$('optZh').checked,lang:$('optLang').value,uiLang:$('optUiZh').checked?'简体中文':'English'};save(KEY.settings,settings);AndroidBridge.setSpeechRate(settings.rate);toast('设置已保存');backHome();}
+
+function handleFile(input){const f=input.files&&input.files[0];if(!f)return;overlay(true,'正在识别手写单词…');const img=new Image();img.onload=()=>{const scale=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);$('preview').src=c.toDataURL('image/jpeg',0.85);$('preview').style.display='block';AndroidBridge.recognize(c.toDataURL('image/jpeg',0.9));URL.revokeObjectURL(img.src);input.value='';};img.onerror=()=>{overlay(false);toast('图片读取失败');};img.src=URL.createObjectURL(f);}
+$('camInput').addEventListener('change',()=>handleFile($('camInput')));$('galInput').addEventListener('change',()=>handleFile($('galInput')));
+window.__ocrResult=jsonStr=>{let r;try{r=JSON.parse(jsonStr);}catch(e){r={error:'结果解析失败'};}overlay(false);if(r.error){toast('识别失败：'+r.error,3000);return;}const ws=parseWordsFromText(r.text||'');if(!ws.length){toast('未识别到英文单词，请重拍或手动输入',3000);return;}$('wordList').value=ws.map(w=>w.zh?w.en+' '+w.zh:w.en).join('\n');parseEdit();toast('识别到 '+ws.length+' 个单词，可校对后听写',3000);};
+
+function updateTtsState(ok){const el=$('ttsState');if(ok){el.textContent='✅ 语音引擎已就绪';el.style.color='var(--ok)';}else{el.textContent='⚠️ 系统 TTS 未就绪';el.style.color='var(--bad)';}}
+window.__ttsReady=updateTtsState;
+function queryTtsState(){let ok=false;try{ok=AndroidBridge.isTtsReady();}catch(e){}updateTtsState(ok);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',queryTtsState);else queryTtsState();
+window.__ttsState=(state,id)=>{if(!session.active||state!=='done')return;if(id===session.idx+':w'+(session.repeat-1)){clearTimeout(session.timer);session.timer=setTimeout(()=>advance(),session.gap);}};
+
+// 预注册教材任务，供记录页/我的任务单显示名称
+BANK.textbook.primary.grades && Object.keys(BANK.textbook).forEach(lv=>{const g=BANK.textbook[lv].grades;Object.keys(g).forEach(grade=>g[grade].forEach((u,i)=>registerTask('tb_'+lv+'_'+grade+'_'+i,u[0],u[1])));});
+BANK.exam.cet4.groups.forEach(g=>registerTask('ex_cet4_'+g[0].replace(/[^A-Za-z0-9]/g,''),g[0],g[1]));
+
+updateStats();renderPlaza();renderTextbook();renderExam();showPage('tabHome');
+
 </script>
 </body>
 </html>
