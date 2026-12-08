@@ -59,6 +59,22 @@
   .item .en { font-weight: 600; flex: 1; }
   .item .zh { color: var(--muted); font-size: 13px; }
   .item .re { background: none; border: 0; color: var(--accent); font-size: 13px; padding: 2px 6px; }
+  .item.ok { background: #eef8f2; border-radius: 6px; }
+  .item.wrong { background: #fdf0ee; border-radius: 6px; }
+  .item .mark { border: 0; border-radius: 8px; padding: 4px 8px; font-size: 12px; margin-left: 2px; cursor: pointer; }
+  .item .mark.okbtn { background: #e3f3ea; color: #2f7a56; }
+  .item .mark.wrongbtn { background: #fae6e2; color: #b04135; }
+  .item .mark.sel { outline: 2px solid currentColor; font-weight: 700; }
+  /* 分类记录 */
+  .catSummary { display: flex; gap: 10px; margin-bottom: 10px; }
+  .catSummary div { flex: 1; background: var(--accent-soft); border-radius: 10px; padding: 10px; text-align: center; }
+  .catSummary b { display: block; font-size: 21px; color: var(--accent); }
+  .catSummary span { font-size: 12px; color: var(--muted); }
+  .catActions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .catActions .btn { margin-bottom: 4px; padding: 10px 0; font-size: 14px; }
+  .catGroup { margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .chip { display: inline-block; background: #f1eee8; border-radius: 12px; padding: 3px 9px; margin: 4px 4px 0 0; font-size: 12px; }
+  .chip.w { background: #fae6e2; color: #b04135; }
   /* loading overlay */
   #overlay {
     position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 99;
@@ -116,6 +132,19 @@
     </div>
   </div>
 
+  <div class="card">
+    <h2>③ 分类记录</h2>
+    <div class="catSummary">
+      <div><b id="okCount">0</b><span>已听写ok</span></div>
+      <div><b id="wrongCount">0</b><span>错误</span></div>
+    </div>
+    <div class="catActions">
+      <button class="btn plain" onclick="dictateCategory('wrong')">只听写错误词</button>
+      <button class="btn ghost" onclick="clearRecords()">清空记录</button>
+    </div>
+    <div id="catLists"></div>
+  </div>
+
   <button class="btn primary" onclick="startDictation()">开始听写</button>
 </div>
 
@@ -136,7 +165,7 @@
 <!-- ========== 结果页 ========== -->
 <div id="resultView" class="hidden">
   <h1>听写完成</h1>
-  <div class="sub">点击单词可以重听发音</div>
+  <div class="sub">点击单词重听发音 · 点 ✓/✗ 归类并自动保存</div>
   <div class="card" id="resultList"></div>
   <button class="btn plain" onclick="showView('setupView')">返回编辑词表</button>
 </div>
@@ -246,6 +275,72 @@ window.__ttsState = (state, id) => {
     session.timer = setTimeout(() => advance(), session.gap);
   }
 };
+
+/* ---------- 分类记录（持久化保存） ---------- */
+const KEY_OK = 'dict_ok_v1', KEY_WRONG = 'dict_wrong_v1';
+function loadRecords(key) {
+  try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; }
+  catch (e) { return []; }
+}
+function saveRecords(key, arr) {
+  try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) { toast('保存失败：本地存储不可用'); }
+}
+let okList = loadRecords(KEY_OK), wrongList = loadRecords(KEY_WRONG);
+const wkey = w => (w.en || '').toLowerCase();
+
+function classify(w, kind) {
+  okList = okList.filter(x => wkey(x) !== wkey(w));
+  wrongList = wrongList.filter(x => wkey(x) !== wkey(w));
+  const rec = { en: w.en, zh: w.zh || '', ts: Date.now() };
+  (kind === 'ok' ? okList : wrongList).push(rec);
+  saveRecords(KEY_OK, okList);
+  saveRecords(KEY_WRONG, wrongList);
+  updateCategoryUI();
+  toast(kind === 'ok' ? '已存入「已听写ok」' : '已存入「错误」');
+  return kind;
+}
+function currentKind(w) {
+  if (okList.some(x => wkey(x) === wkey(w))) return 'ok';
+  if (wrongList.some(x => wkey(x) === wkey(w))) return 'wrong';
+  return '';
+}
+function updateCategoryUI() {
+  $('okCount').textContent = okList.length;
+  $('wrongCount').textContent = wrongList.length;
+  const chips = (arr, cls) => arr.map(w =>
+    '<span class="chip ' + cls + '">' + escapeHtml(w.en) + (w.zh ? ' ' + escapeHtml(w.zh) : '') + '</span>').join('');
+  $('catLists').innerHTML =
+    '<div class="catGroup">已听写ok：' + (chips(okList, '') || '（无）') + '</div>' +
+    '<div class="catGroup">错误：' + (chips(wrongList, 'w') || '（无）') + '</div>';
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+function clearRecords() {
+  // WebView 默认不弹 confirm，用「再点一次」确认
+  const btn = document.querySelector('.catActions .btn.ghost');
+  if (btn.dataset.armed !== '1') {
+    btn.dataset.armed = '1';
+    btn.textContent = '再点一次确认清空';
+    toast('再点一次「清空记录」确认');
+    return;
+  }
+  btn.dataset.armed = '';
+  btn.textContent = '清空记录';
+  okList = []; wrongList = [];
+  saveRecords(KEY_OK, okList); saveRecords(KEY_WRONG, wrongList);
+  updateCategoryUI();
+  toast('分类记录已清空');
+}
+function dictateCategory(kind) {
+  const list = kind === 'wrong' ? wrongList : okList;
+  if (!list.length) { toast(kind === 'wrong' ? '错误列表为空' : '已听写ok列表为空'); return; }
+  $('wordList').value = list.map(w => w.zh ? w.en + ' ' + w.zh : w.en).join('\n');
+  parseLines();
+  toast('已载入 ' + list.length + ' 个单词，开始听写');
+  startDictation();
+}
+updateCategoryUI();
 
 /* ---------- OCR ---------- */
 function handleFile(input) {
@@ -363,11 +458,23 @@ function finishDictation() {
     const zh = document.createElement('span'); zh.className = 'zh'; zh.textContent = w.zh;
     const re = document.createElement('button'); re.className = 're'; re.textContent = '重听';
     re.onclick = () => AndroidBridge.speak(w.en, 'replay' + i);
-    d.appendChild(en); d.appendChild(zh); d.appendChild(re);
+    const okb = document.createElement('button'); okb.className = 'mark okbtn'; okb.textContent = '✓ 正确';
+    const wkb = document.createElement('button'); wkb.className = 'mark wrongbtn'; wkb.textContent = '✗ 错误';
+    function paint() {
+      const k = currentKind(w);
+      d.className = 'item' + (k === 'ok' ? ' ok' : k === 'wrong' ? ' wrong' : '');
+      okb.classList.toggle('sel', k === 'ok');
+      wkb.classList.toggle('sel', k === 'wrong');
+    }
+    okb.onclick = () => { classify(w, 'ok'); paint(); };
+    wkb.onclick = () => { classify(w, 'wrong'); paint(); };
+    paint();
+    d.appendChild(en); d.appendChild(zh);
+    d.appendChild(okb); d.appendChild(wkb); d.appendChild(re);
     list.appendChild(d);
   });
   showView('resultView');
-  toast('全部听写完成，共 ' + words.length + ' 个单词');
+  toast('全部听写完成，共 ' + words.length + ' 个单词；核对后点 ✓/✗ 归类');
 }
 </script>
 </body>
