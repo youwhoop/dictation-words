@@ -1,0 +1,20 @@
+[package]
+name = "dictation-core"
+version = "0.1.0"
+edition = "2021"
+description = "单词听写配套核心算法：词表解析、OCR 行排序、词库校验（与 app/src/main/assets/index.html 及 MainActivity.java 行为一致）"
+
+[lib]
+name = "dictation_core"
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "dictation-core"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "z"
+lto = true
+strip = true
+panic = "abort"
