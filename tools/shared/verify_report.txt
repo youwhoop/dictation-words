@@ -1,0 +1,19 @@
+三方一致性验证 · 2026-12-08 17:07:15
+基准: tools/shared/js_baseline.js（函数复制自 index.html / 规则移植自 MainActivity.java）
+
+校验项                            方向           结果      样本数
+------------------------------------------------------------------
+词表解析 parseWordsFromText        JS → Rust    PASS    8
+OCR 按行排序 (容差 16px)             Java → Rust  PASS    7
+OCR 按列排序 (容差 24px)             Java → Rust  PASS    7
+美式真人音 URL (type=2)             JS → Rust    PASS    12
+英式真人音 URL (type=1)             JS → Rust    PASS    12
+美式真人音 URL (type=2)             JS → Go      PASS    12
+英式真人音 URL (type=1)             JS → Go      PASS    12
+------------------------------------------------------------------
+合计 7 项，通过 7，失败 0
+
+== 附加可运行性 ==
+Rust check  : {"lines":11,"nonEmpty":10,"words":8,"duplicates":1,"noChinese":0,"noEnglishLines":1,"badChars":0,"bankTotal":970,"inBank":1,"outBank":["apple","Banana","can't",
+Rust bank   : 词条数      : 970
+Go prefetch : {   "generatedAt": "2026-12-08T17:07:15+08:00",   "accent": "both",   "fetch": false,   "dir": "/workspace/单词听写-apk/tools/shared/voice-cache",   "count": 4,   "
