@@ -83,6 +83,36 @@ button{font-family:inherit;cursor:pointer}
 .accPick button:active{background:var(--blue-l)}
 .accPick button span{font-size:12px;font-weight:400;color:var(--muted)}
 .maskCancel{width:100%;margin-top:10px;border:0;background:none;color:var(--muted);font-size:14px;padding:8px}
+.hint{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px}
+.tile.wide{grid-column:1/-1;flex-direction:row;justify-content:center;gap:8px}
+.palaceGrid{display:flex;flex-direction:column;gap:10px}
+.palaceCard{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:13px 14px;background:#fff}
+.palaceCard.on{border-color:var(--blue);background:var(--blue-l)}
+.palaceCard .pi{font-size:26px;line-height:1}
+.palaceCard .pn{font-weight:700;font-size:15px}
+.palaceCard .pd{font-size:12px;color:var(--muted);margin-top:2px}
+.pmRow{display:flex;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.pmRow:last-child{border-bottom:0}
+.pmRow .loc{width:72px;flex:none;font-size:12px;color:var(--muted);padding-top:3px;line-height:1.4}
+.pmRow .body{flex:1;min-width:0}
+.pmRow .en{font-weight:600;font-size:15px}
+.pmRow .zh{font-size:12px;color:var(--muted);margin-left:6px}
+.pmRow .lk{font-size:12px;color:var(--muted);line-height:1.6;margin-top:4px;border-radius:6px}
+.pmRow .lk[contenteditable=true]{background:var(--blue-l);padding:4px 6px;color:var(--ink);outline:none}
+#palaceWalk{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;background:#101823;color:#fff}
+#palaceWalk.hidden{display:none}
+.walkTop{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 0;font-size:13px;color:rgba(255,255,255,.6)}
+.walkX{font-size:20px;padding:0 6px}
+.walkBody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 24px}
+.walkIcon{font-size:62px;margin-bottom:6px}
+.walkLocus{font-size:13px;color:#8fb7e8;letter-spacing:3px;margin-bottom:16px}
+.walkWord{font-size:38px;font-weight:700;line-height:1.2}
+.walkZh{font-size:15px;color:rgba(255,255,255,.72);margin-top:8px}
+.walkLink{margin-top:22px;font-size:14px;line-height:1.8;color:#ffd98a;max-width:320px;border-radius:8px;padding:2px 6px;outline:none}
+.walkLink[contenteditable=true]{background:rgba(255,255,255,.1)}
+.walkCtrls{display:grid;grid-template-columns:1fr 1fr 1fr 1.15fr;gap:8px;padding:14px 16px 26px}
+.walkCtrls button{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:12px 2px;font-size:13px}
+.walkCtrls button.primary{background:var(--blue);border-color:var(--blue);font-weight:600}
 .ctrls .btn{margin:0;padding:11px 0;font-size:13px}
 .me-head{display:flex;align-items:center;gap:14px}
 .avatar{width:56px;height:56px;border-radius:50%;background:#c0392b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
@@ -130,6 +160,7 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
       <div class="tile" onclick="showPage('viewOcrEdit')"><span class="ico">📷</span><span>拍照取词</span></div>
       <div class="tile" onclick="showPage('viewTextbook')"><span class="ico">📖</span><span>教材选词</span></div>
       <div class="tile" onclick="showPage('viewExam')"><span class="ico">🎓</span><span>英语考级</span></div>
+      <div class="tile wide" onclick="openPalaceHome()"><span class="ico">🏛️</span><span>记忆宫殿 · 空间记忆法</span></div>
     </div>
     <div class="howto">如何完成听写？</div>
     <button class="pill" onclick="toast('推荐给好友功能')">推荐给好友</button>
@@ -254,11 +285,45 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
   </div>
 </div>
 
+<div id="viewPalace" class="page hidden">
+  <div class="subbar"><span class="back" onclick="backHome()">‹</span><h1>记忆宫殿</h1><span class="sp" id="pCount"></span></div>
+  <div class="wrap">
+    <div class="card">
+      <div class="hint">把每个单词放到你熟悉的空间位置上，靠「走过」的顺序回忆。联想句可点击修改。</div>
+      <div id="palaceList" class="palaceGrid"></div>
+    </div>
+    <div class="card" id="palaceMapCard" style="display:none">
+      <h2 id="pmTitle">位置分配</h2>
+      <div class="hint" id="pmHint"></div>
+      <div id="palaceMap"></div>
+    </div>
+    <button class="btn primary" id="startWalkBtn" style="display:none;margin-top:12px" onclick="startWalk()">开始走宫殿</button>
+  </div>
+</div>
+
+<div id="palaceWalk" class="hidden">
+  <div class="walkTop"><span id="wkProgress">1 / 1</span><span class="walkX" onclick="stopWalk()">✕</span></div>
+  <div class="walkBody">
+    <div class="walkIcon" id="wkIcon">🚪</div>
+    <div class="walkLocus" id="wkLocus"></div>
+    <div class="walkWord" id="wkWord"></div>
+    <div class="walkZh" id="wkZh"></div>
+    <div class="walkLink" id="wkLink" contenteditable="false"></div>
+  </div>
+  <div class="walkCtrls">
+    <button onclick="walkPrev()">‹ 上一个</button>
+    <button id="walkPlayBtn" onclick="toggleWalkPlay()">暂停</button>
+    <button onclick="walkNext()">下一个 ›</button>
+    <button class="primary" onclick="walkFinish()">去听写</button>
+  </div>
+</div>
+
 <div id="resultView" class="page hidden">
   <div class="subbar"><span class="back" onclick="backHome()">‹</span><h1>核对</h1><span class="sp">✓/✗</span></div>
   <div class="wrap">
     <div class="card"><div style="font-size:13px;color:var(--muted);margin-bottom:8px">点单词重听 · ✓/✗ 归类保存 · ☆ 收藏</div><div id="resultList"></div></div>
     <button class="btn light" onclick="dictateWrongOfTask()">只听写本次错误词</button>
+    <button class="btn light" onclick="palaceFromWrong()">🏛️ 用宫殿记本次错词</button>
     <button class="btn primary" onclick="backHome()">完成</button>
   </div>
 </div>
@@ -290,7 +355,7 @@ const $ = id => document.getElementById(id);
 function toast(msg,ms){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',ms||2000);}
 function overlay(on,text){$('overlay').classList.toggle('hidden',!on);if(text)$('overlayText').textContent=text;}
 
-const KEY={ok:'dict_ok_v1',wrong:'dict_wrong_v1',fav:'dict_fav_v1',progress:'dict_progress_v1',settings:'dict_settings_v1',checkin:'dict_checkin_v1',recent:'dict_recent_v1',accent:'dict_accent_v1'};
+const KEY={ok:'dict_ok_v1',wrong:'dict_wrong_v1',fav:'dict_fav_v1',progress:'dict_progress_v1',settings:'dict_settings_v1',checkin:'dict_checkin_v1',recent:'dict_recent_v1',accent:'dict_accent_v1',palace:'dict_palace_v1',links:'dict_links_v1'};
 function load(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v==null?def:v;}catch(e){return def;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast('本地存储不可用');}}
 let okList=load(KEY.ok,[]),wrongList=load(KEY.wrong,[]),favList=load(KEY.fav,[]);
@@ -302,12 +367,167 @@ function todayStr(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+
 function yesterdayStr(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function checkinCount(n){const t=todayStr();if(checkin.todayDate!==t){checkin.today=0;checkin.todayDate=t;}checkin.today+=n;if(checkin.last!==t){checkin.streak=(checkin.last===yesterdayStr())?checkin.streak+1:1;checkin.last=t;}save(KEY.checkin,checkin);}
 
-const PAGES=['tabHome','tabRecord','tabMine','viewPlaza','viewTextbook','viewExam','viewMyTasks','viewMyWords','viewSettings','viewOcrEdit','dictView','resultView'];
+const PAGES=['tabHome','tabRecord','tabMine','viewPlaza','viewTextbook','viewExam','viewMyTasks','viewMyWords','viewSettings','viewOcrEdit','viewPalace','palaceWalk','dictView','resultView'];
 const TABS=['tabHome','tabRecord','tabMine'];
 function showPage(id){PAGES.forEach(p=>$(p).classList.toggle('hidden',p!==id));$('tabbar').classList.toggle('hidden',!TABS.includes(id));if(TABS.includes(id))document.querySelectorAll('#tabbar div').forEach(d=>d.classList.toggle('on',d.dataset.tab===id));
   if(id==='tabRecord')renderRecords();if(id==='tabMine')renderMine();if(id==='viewMyTasks')renderMyTasks();if(id==='viewMyWords')renderMyWords();if(id==='viewPlaza')renderPlaza();if(id==='viewSettings')renderSettings();}
 function switchTab(id){showPage(id);}
 function backHome(){showPage('tabHome');}
+
+/* ================= 记忆宫殿（Method of Loci） ================= */
+const PALACES=[
+  {id:'home',name:'我的家',icon:'🏠',desc:'从玄关走到台灯',loci:[
+    {n:'玄关',i:'🚪'},{n:'鞋柜',i:'👟'},{n:'客厅沙发',i:'🛋️'},{n:'电视',i:'📺'},
+    {n:'茶几',i:'🫖'},{n:'厨房',i:'🍳'},{n:'冰箱',i:'🧊'},{n:'餐桌',i:'🍽️'},
+    {n:'阳台',i:'🪴'},{n:'卧室床',i:'🛏️'},{n:'书桌',i:'🪑'},{n:'台灯',i:'💡'}]},
+  {id:'class',name:'我的教室',icon:'🏫',desc:'从校门走到储物柜',loci:[
+    {n:'校门',i:'⛩️'},{n:'走廊',i:'🚶'},{n:'教室门',i:'🚪'},{n:'讲台',i:'🧑‍🏫'},
+    {n:'黑板',i:'📝'},{n:'第一排',i:'💺'},{n:'窗边',i:'🪟'},{n:'后排',i:'🪑'},
+    {n:'图书角',i:'📚'},{n:'储物柜',i:'🗄️'}]},
+  {id:'route',name:'上学路线',icon:'🛣️',desc:'从家门口走到教室',loci:[
+    {n:'家门口',i:'🏠'},{n:'电梯',i:'🛗'},{n:'小区门',i:'🚧'},{n:'公交站',i:'🚏'},
+    {n:'天桥',i:'🌉'},{n:'便利店',i:'🏪'},{n:'十字路口',i:'🚦'},{n:'地铁口',i:'🚇'},
+    {n:'校门',i:'🏫'},{n:'操场',i:'⚽'},{n:'教学楼',i:'🏢'},{n:'教室',i:'🪑'}]}
+];
+
+let palaceSel=load(KEY.palace,'home');
+let links=load(KEY.links,{});
+let palaceWords=[], walkIdx=0, walkTimer=null, walkPlaying=false;
+
+function getPalace(id){return PALACES.find(p=>p.id===id)||PALACES[0];}
+
+/* 自动生成荒诞联想句；用户改过则优先用自定义 */
+function autoLink(w,locusName){
+  const key=wkey(w);
+  if(links[key])return links[key];
+  const zh=w.zh||w.en;
+  const t=[
+    '你走进'+locusName+'，一个巨大的「'+zh+'」突然怼到你脸上',
+    locusName+'里堆满了写着「'+zh+'」的纸箱，你只能侧身挤过去',
+    locusName+'的墙上贴着一张「'+zh+'」的巨型海报',
+    '有人站在'+locusName+'冲你大喊：「'+zh+'」！',
+    '你在'+locusName+'看到一台广播，反复念着「'+zh+'」',
+    locusName+'的地上撒满写着「'+zh+'」的卡片，踩上去沙沙响'
+  ];
+  let h=0;
+  for(let i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))|0;
+  return t[Math.abs(h)%t.length];
+}
+function linkOf(w,locusName){return autoLink(w,locusName);}
+function saveLink(key,text){
+  if(text&&text.trim())links[key]=text.trim(); else delete links[key];
+  save(KEY.links,links);
+}
+
+function openPalaceHome(){
+  const fromTask=currentTask&&currentTask.words&&currentTask.words.length;
+  const ws=fromTask?currentTask.words:ALLWORDS.slice(0,12);
+  openPalace(ws);
+  if(!fromTask)toast('当前为示例词表；从任务/教材进入时会用该任务词表',2600);
+}
+function palaceFromWrong(){
+  const wrong=currentTask.words.filter(w=>currentKind(w)==='wrong');
+  if(!wrong.length){toast('本次没有错误词');return;}
+  openPalace(wrong);
+}
+function openPalace(ws){
+  palaceWords=ws.slice();
+  $('pCount').textContent=palaceWords.length+' 词';
+  renderPalaceList();
+  selectPalace(palaceSel);
+  showPage('viewPalace');
+}
+function renderPalaceList(){
+  $('palaceList').innerHTML=PALACES.map(p=>{
+    const cnt=Math.min(p.loci.length,palaceWords.length);
+    return '<div class="palaceCard'+(p.id===palaceSel?' on':'')+'" data-pid="'+p.id+'">'+
+      '<span class="pi">'+p.icon+'</span><div><div class="pn">'+p.name+'</div>'+
+      '<div class="pd">'+p.desc+' · 可放 '+cnt+'/'+palaceWords.length+' 词</div></div></div>';
+  }).join('');
+  [].forEach.call($('palaceList').children,el=>{el.onclick=()=>selectPalace(el.dataset.pid);});
+}
+function selectPalace(id){
+  palaceSel=id; save(KEY.palace,id);
+  const p=getPalace(id);
+  renderPalaceList();
+  $('palaceMapCard').style.display='block';
+  $('startWalkBtn').style.display='block';
+  $('pmTitle').textContent=p.icon+' '+p.name+' · 位置分配';
+  $('pmHint').textContent=palaceWords.length>p.loci.length
+    ? '词数超过位置数，位置循环复用（第 '+(p.loci.length+1)+' 个词回到第一个位置）'
+    : '按顺序把词放进位置，点联想句可修改';
+  $('palaceMap').innerHTML=palaceWords.map((w,i)=>{
+    const loc=p.loci[i%p.loci.length], round=Math.floor(i/p.loci.length);
+    return '<div class="pmRow"><div class="loc">'+loc.i+' '+loc.n+(round?' ②':'')+'</div>'+
+      '<div class="body"><span class="en">'+w.en+'</span><span class="zh">'+(w.zh||'')+'</span>'+
+      '<div class="lk" data-key="'+wkey(w)+'" data-loc="'+loc.n+'" contenteditable="false">'+linkOf(w,loc.n)+'</div></div></div>';
+  }).join('');
+  [].forEach.call($('palaceMap').querySelectorAll('.lk'),el=>bindEdit(el));
+}
+/* 联想句原位编辑（WebView 下 prompt 不可靠，改用 contenteditable） */
+function bindEdit(el){
+  el.onclick=()=>{
+    if(el.getAttribute('contenteditable')==='true')return;
+    el.setAttribute('contenteditable','true');
+    el.focus();
+  };
+  el.onblur=()=>{
+    el.setAttribute('contenteditable','false');
+    const key=el.dataset.key, loc=el.dataset.loc;
+    const w=palaceWords.find(x=>wkey(x)===key)||{en:key,zh:''};
+    const def=autoLink({en:key,zh:w.zh},loc);
+    const txt=el.textContent.trim();
+    saveLink(key,txt===def?'':txt);
+  };
+}
+/* ---- 走宫殿 ---- */
+function startWalk(){
+  if(!palaceWords.length){toast('没有可记忆的单词');return;}
+  walkIdx=0; showPage('palaceWalk'); renderWalk(); startWalkPlay();
+}
+function renderWalk(){
+  const p=getPalace(palaceSel), w=palaceWords[walkIdx];
+  if(!w)return;
+  const loc=p.loci[walkIdx%p.loci.length];
+  $('wkProgress').textContent=(walkIdx+1)+' / '+palaceWords.length;
+  $('wkIcon').textContent=loc.i;
+  $('wkLocus').textContent=loc.n;
+  $('wkWord').textContent=w.en;
+  $('wkZh').textContent=w.zh||'';
+  const lk=$('wkLink');
+  lk.textContent=linkOf(w,loc.n);
+  lk.dataset.key=wkey(w); lk.dataset.loc=loc.n;
+  lk.setAttribute('contenteditable','false');
+  bindEdit(lk);
+}
+function walkNext(){
+  if(walkIdx<palaceWords.length-1){walkIdx++;renderWalk();}
+  else{stopWalkPlay();toast('走到终点啦，去听写检验一下',2200);}
+}
+function walkPrev(){if(walkIdx>0){walkIdx--;renderWalk();}}
+function startWalkPlay(){
+  stopWalkPlay(); walkPlaying=true;
+  const b=$('walkPlayBtn'); if(b)b.textContent='暂停';
+  walkTimer=setInterval(()=>{
+    if(walkIdx<palaceWords.length-1){walkIdx++;renderWalk();}
+    else{stopWalkPlay();}
+  },4200);
+}
+function stopWalkPlay(){
+  if(walkTimer){clearInterval(walkTimer);walkTimer=null;}
+  walkPlaying=false;
+  const b=$('walkPlayBtn'); if(b)b.textContent='播放';
+}
+function toggleWalkPlay(){if(walkPlaying)stopWalkPlay();else startWalkPlay();}
+function stopWalk(){stopWalkPlay();backHome();}
+function walkFinish(){
+  stopWalkPlay();
+  const ws=palaceWords.slice();
+  if(!ws.length){backHome();return;}
+  currentTask={id:currentTask.id||('palace_'+Date.now()),name:(currentTask.name||'记忆宫殿')+' · 宫殿听写',words:ws};
+  startWithWords(ws);
+}
+
 
 function updateStats(){$('hStreak').textContent=checkin.streak||0;$('hToday').textContent=checkin.today||0;const tot=(checkin.right||0)+(checkin.wrong||0);$('hAcc').textContent=tot?Math.round(checkin.right/tot*100)+'%':'--';$('rCorrect').textContent=okList.length;$('rWrong').textContent=wrongList.length;$('rFav').textContent=favList.length;}
 
