@@ -44,7 +44,14 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
 
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                // 页面 JS 就绪后回推一次状态，避免初始化回调早于页面加载而丢失
+                js("window.__ttsReady && __ttsReady(" + ttsReady + ")");
+            }
+        });
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
         webView.loadUrl("file:///android_asset/index.html");
 

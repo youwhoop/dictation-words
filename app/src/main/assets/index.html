@@ -222,11 +222,23 @@ $('wordList').value = DEFAULT_WORDS;
 parseLines();
 
 /* ---------- TTS 桥接 ---------- */
-window.__ttsReady = ok => {
+function updateTtsState(ok) {
   const el = $('ttsState');
   if (ok) { el.textContent = '✅ 语音引擎已就绪'; el.className = 'ttsState ok'; }
   else { el.textContent = '⚠️ 未找到系统 TTS 引擎，无法朗读'; el.className = 'ttsState bad'; }
-};
+}
+window.__ttsReady = updateTtsState;
+// 页面加载后主动查询一次，避免 TTS 初始化早于页面 JS 完成导致状态丢失
+function queryTtsState() {
+  let ok = false;
+  try { ok = AndroidBridge.isTtsReady(); } catch (e) { ok = false; }
+  updateTtsState(ok);
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', queryTtsState);
+} else {
+  queryTtsState();
+}
 window.__ttsState = (state, id) => {
   if (!session.active || state !== 'done') return;
   if (id === session.idx + ':w' + (session.repeat - 1)) {
