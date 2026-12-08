@@ -12,18 +12,23 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.util.Base64;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.Text;
 import com.google.mlkit.vision.text.TextRecognition;
 import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends Activity {
@@ -54,6 +59,13 @@ public class MainActivity extends Activity {
                 super.onPageFinished(view, url);
                 // 页面 JS 就绪后回推一次状态，避免初始化回调早于页面加载而丢失
                 js("window.__ttsReady && __ttsReady(" + ttsReady + ")");
+            }
+        });
+        // 允许 WebView 内的相机实时预览（getUserMedia）
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                runOnUiThread(() -> request.grant(request.getResources()));
             }
         });
         webView.addJavascriptInterface(new Bridge(), "AndroidBridge");
@@ -174,7 +186,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void recognize(String base64) {
+        public void recognize(String base64) { recognize(base64, "row"); }
+
+        /** order = "row" 按行排序（默认） / "col" 按列排序 */
+        @JavascriptInterface
+        public void recognize(String base64, final String order) {
             try {
                 String pure = base64.contains(",") ? base64.substring(base64.indexOf(',') + 1) : base64;
                 byte[] data = Base64.decode(pure, Base64.DEFAULT);
@@ -195,13 +211,41 @@ public class MainActivity extends Activity {
                 }
                 InputImage image = InputImage.fromBitmap(bmp, 0);
                 recognizer.process(image)
-                        .addOnSuccessListener(visionText -> sendOcr(visionText.getText(), null))
+                        .addOnSuccessListener(visionText -> sendOcr(sortOcrText(visionText, order), null))
                         .addOnFailureListener(e -> sendOcr(null,
                                 e.getMessage() == null ? "识别失败" : e.getMessage()));
             } catch (Exception e) {
                 sendOcr(null, "识别异常: " + e.getMessage());
             }
         }
+    }
+
+    /** 按坐标把识别出的文本行排成「按行」或「按列」顺序，每行一个词条 */
+    private String sortOcrText(Text visionText, String order) {
+        final boolean byColumn = "col".equals(order);
+        List<Text.Line> lines = new ArrayList<>();
+        for (Text.TextBlock block : visionText.getTextBlocks()) {
+            lines.addAll(block.getLines());
+        }
+        lines.sort((a, b) -> {
+            android.graphics.Rect ra = a.getBoundingBox();
+            android.graphics.Rect rb = b.getBoundingBox();
+            if (ra == null || rb == null) return 0;
+            if (byColumn) {
+                int d = ra.left - rb.left;
+                if (Math.abs(d) > 24) return d;   // 同一列容差 24px
+                return ra.top - rb.top;
+            }
+            int d = ra.top - rb.top;
+            if (Math.abs(d) > 16) return d;       // 同一行容差 16px
+            return ra.left - rb.left;
+        });
+        StringBuilder sb = new StringBuilder();
+        for (Text.Line line : lines) {
+            String t = line.getText().trim();
+            if (!t.isEmpty()) sb.append(t).append('\n');
+        }
+        return sb.toString();
     }
 
     private void sendOcr(String text, String error) {
