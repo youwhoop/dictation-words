@@ -1,0 +1,7 @@
+40,10,apple
+42,26,apple2
+300,12,banana
+304,28,banana2
+41,60,cat
+560,58,dog
+43,92,egg
