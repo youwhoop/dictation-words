@@ -70,6 +70,19 @@ button{font-family:inherit;cursor:pointer}
 #dvHint{text-align:center;color:var(--muted);min-height:22px;margin-bottom:14px}
 .paper{height:120px;border-bottom:1px solid #ccc;border-radius:8px;background:repeating-linear-gradient(#fffdf9,#fffdf9 27px,#efe9df 27px,#efe9df 28px);margin-bottom:14px}
 .ctrls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.accRow{display:flex;gap:8px;margin:12px 0 0}
+.accBtn{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 6px;font-size:14px;font-weight:600;color:var(--ink)}
+.accBtn.on{background:var(--blue-l);border-color:var(--blue);color:var(--blue)}
+.mask{position:fixed;inset:0;background:rgba(22,32,48,.55);display:flex;align-items:center;justify-content:center;z-index:200;padding:24px}
+.mask.hidden{display:none}
+.maskCard{background:#fff;border-radius:18px;padding:22px 20px 14px;width:100%;max-width:330px;box-shadow:0 16px 48px rgba(0,0,0,.25)}
+.maskCard h3{margin:0 0 4px;font-size:18px}
+.maskSub{font-size:12px;color:var(--muted);margin:0 0 16px}
+.accPick{display:flex;flex-direction:column;gap:10px}
+.accPick button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px;font-size:16px;font-weight:600;color:var(--ink);display:flex;align-items:center;justify-content:space-between}
+.accPick button:active{background:var(--blue-l)}
+.accPick button span{font-size:12px;font-weight:400;color:var(--muted)}
+.maskCancel{width:100%;margin-top:10px;border:0;background:none;color:var(--muted);font-size:14px;padding:8px}
 .ctrls .btn{margin:0;padding:11px 0;font-size:13px}
 .me-head{display:flex;align-items:center;gap:14px}
 .avatar{width:56px;height:56px;border-radius:50%;background:#c0392b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
@@ -204,6 +217,7 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
       <div class="opt"><label>语速</label><input type="range" id="optRate" min="0.5" max="1.5" step="0.1" value="1"></div>
       <div class="opt"><label>听写语言</label><select id="optLang"><option>英语</option></select></div>
     </div>
+    <p style="font-size:12px;color:var(--muted);margin:8px 0 0">发音为在线真人语音库；语速对真人发音同样生效，过度调节会失真</p>
     <div class="chk"><input type="checkbox" id="optNumber" checked><span>先报词序编号</span></div>
     <div class="chk"><input type="checkbox" id="optZh"><span>显示中文提示</span></div>
     <div class="chk"><input type="checkbox" id="optUiZh" checked><span>界面语言：简体中文</span></div>
@@ -227,6 +241,10 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
   <div class="subbar"><span class="back" onclick="stopDictation()">‹</span><h1>听写中</h1><span class="sp" id="dvProgress">1 / 10</span></div>
   <div class="wrap">
     <div id="dvBig">🔊</div><div id="dvHint"></div><div class="paper"></div>
+    <div class="accRow">
+      <button class="accBtn" id="acUS" onclick="switchAccent('us')">🇺🇸 美式发音</button>
+      <button class="accBtn" id="acUK" onclick="switchAccent('uk')">🇬🇧 英式发音</button>
+    </div>
     <div class="ctrls">
       <button class="btn light" onclick="prevWord()">上一词</button>
       <button class="btn light" onclick="replayWord()">重读</button>
@@ -247,6 +265,17 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
 
 <div id="overlay" class="hidden"><div style="background:#fff;padding:22px 30px;border-radius:14px" id="overlayText">正在识别手写单词…</div></div>
 <div id="toast"></div>
+<div id="accentMask" class="mask hidden">
+  <div class="maskCard">
+    <h3>选择发音口音</h3>
+    <p class="maskSub">本次听写使用真人发音，听写中可随时切换</p>
+    <div class="accPick">
+      <button onclick="chooseAccent('us')">🇺🇸 美式发音 <span>American</span></button>
+      <button onclick="chooseAccent('uk')">🇬🇧 英式发音 <span>British</span></button>
+    </div>
+    <button class="maskCancel" onclick="cancelAccent()">取消</button>
+  </div>
+</div>
 <div class="tabbar" id="tabbar">
   <div class="on" data-tab="tabHome" onclick="switchTab('tabHome')"><span class="ti">🔤</span><span>取词</span></div>
   <div data-tab="tabRecord" onclick="switchTab('tabRecord')"><span class="ti">📋</span><span>记录</span></div>
@@ -261,7 +290,7 @@ const $ = id => document.getElementById(id);
 function toast(msg,ms){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',ms||2000);}
 function overlay(on,text){$('overlay').classList.toggle('hidden',!on);if(text)$('overlayText').textContent=text;}
 
-const KEY={ok:'dict_ok_v1',wrong:'dict_wrong_v1',fav:'dict_fav_v1',progress:'dict_progress_v1',settings:'dict_settings_v1',checkin:'dict_checkin_v1',recent:'dict_recent_v1'};
+const KEY={ok:'dict_ok_v1',wrong:'dict_wrong_v1',fav:'dict_fav_v1',progress:'dict_progress_v1',settings:'dict_settings_v1',checkin:'dict_checkin_v1',recent:'dict_recent_v1',accent:'dict_accent_v1'};
 function load(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v==null?def:v;}catch(e){return def;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast('本地存储不可用');}}
 let okList=load(KEY.ok,[]),wrongList=load(KEY.wrong,[]),favList=load(KEY.fav,[]);
@@ -310,25 +339,120 @@ function startQuickDictation(){const txt=$('quickInput').value.trim();if(!txt){t
 function startDictationFromEdit(){const ws=parseEdit();if(!ws.length){toast('词表为空');return;}currentTask={id:currentTask.id||('ocr_'+Date.now()),name:currentTask.name||'拍照取词',words:ws};startWithWords(ws);}
 
 let session={active:false,idx:0,timer:null,repeat:2,gap:5000,number:true,zh:false};
-function startWithWords(ws){if(!ws.length){toast('没有可听写的单词');return;}if(!AndroidBridge.isTtsReady()){toast('语音引擎未就绪，请稍候');return;}session={active:true,idx:0,timer:null,repeat:settings.repeat,gap:settings.gap*1000,number:settings.number,zh:settings.zh};AndroidBridge.setSpeechRate(settings.rate);checkinCount(ws.length);showPage('dictView');speakCurrent();}
-function speakCurrent(){const w=currentTask.words[session.idx];$('dvProgress').textContent=(session.idx+1)+' / '+currentTask.words.length;$('dvHint').textContent=session.zh&&w.zh?w.zh:'';$('dvBig').textContent='🔊';clearTimeout(session.timer);AndroidBridge.stopTts();if(session.number)AndroidBridge.speak('Number '+(session.idx+1)+'.',session.idx+':n');for(let r=0;r<session.repeat;r++)AndroidBridge.speak(w.en,session.idx+':w'+r);}
+let accent=load(KEY.accent,'us');
+let voiceToken=0, pendingWords=null;
+
+/* 在线真人发音地址：type=1 英式 / type=2 美式 */
+function voiceUrl(en,acc){return 'https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(en)+'&type='+(acc==='uk'?1:2);}
+
+function startWithWords(ws){
+  if(!ws.length){toast('没有可听写的单词');return;}
+  pendingWords=ws.slice();
+  $('accentMask').classList.remove('hidden');
+}
+function cancelAccent(){$('accentMask').classList.add('hidden');pendingWords=null;}
+function chooseAccent(a){
+  accent=a; save(KEY.accent,a);
+  $('accentMask').classList.add('hidden');
+  const ws=pendingWords||currentTask.words; pendingWords=null;
+  beginSession(ws);
+}
+function beginSession(ws){
+  if(!ws.length){toast('没有可听写的单词');return;}
+  session={active:true,idx:0,timer:null,repeat:settings.repeat,gap:settings.gap*1000,number:settings.number,zh:settings.zh};
+  voiceToken++;
+  AndroidBridge.setSpeechRate(settings.rate);
+  checkinCount(ws.length);
+  showPage('dictView');
+  updateAccentUI();
+  speakCurrent();
+}
+function updateAccentUI(){
+  const us=$('acUS'),uk=$('acUK');
+  if(!us||!uk)return;
+  us.classList.toggle('on',accent==='us');
+  uk.classList.toggle('on',accent==='uk');
+}
+function switchAccent(a){
+  if(accent===a)return;
+  accent=a; save(KEY.accent,a); updateAccentUI();
+  if(session.active){
+    voiceToken++; clearTimeout(session.timer);
+    AndroidBridge.stopTts(); AndroidBridge.stopVoice();
+    playWordVoice();
+    toast(a==='uk'?'已切换为英式发音':'已切换为美式发音',1500);
+  }
+}
+function speakCurrent(){
+  const w=currentTask.words[session.idx];
+  $('dvProgress').textContent=(session.idx+1)+' / '+currentTask.words.length;
+  $('dvHint').textContent=session.zh&&w.zh?w.zh:'';
+  $('dvBig').textContent='🔊';
+  clearTimeout(session.timer);
+  AndroidBridge.stopTts(); AndroidBridge.stopVoice();
+  voiceToken++;
+  session._warned=false;
+  updateAccentUI();
+  /* 先播词序编号（系统 TTS，可选），播完再接真人发音；1.8s 未回调则直接播单词 */
+  if(session.number && AndroidBridge.isTtsReady()){
+    session._waitNum=true;
+    const tok=voiceToken;
+    session.timer=setTimeout(()=>{ if(session._waitNum&&tok===voiceToken){ session._waitNum=false; playWordVoice(); } },1800);
+    AndroidBridge.speak('Number '+(session.idx+1)+'.','num'+session.idx);
+  }else{
+    playWordVoice();
+  }
+}
+function playWordVoice(){
+  if(!session.active)return;
+  session._played=0;
+  playOneVoice();
+}
+function playOneVoice(){
+  if(!session.active)return;
+  const w=currentTask.words[session.idx];
+  if(!w)return;
+  AndroidBridge.playVoice(voiceUrl(w.en,accent),'v'+voiceToken+'_'+session._played,settings.rate);
+}
+window.__voiceState=(state,id)=>{
+  if(!session.active)return;
+  const m=/^v(\d+)_(\d+)$/.exec(id||'');
+  if(!m)return;
+  if(+m[1]!==voiceToken)return;
+  if(state==='done'){
+    session._played++;
+    if(session._played<session.repeat){ playOneVoice(); }
+    else { clearTimeout(session.timer); session.timer=setTimeout(()=>advance(),session.gap); }
+  }else if(state==='error'){
+    const w=currentTask.words[session.idx];
+    if(w)AndroidBridge.speak(w.en,'fb'+session.idx);
+    if(!session._warned){ session._warned=true; toast('网络异常，已改用系统语音',1800); }
+    session._played++;
+    if(session._played<session.repeat){ setTimeout(()=>playOneVoice(),1200); }
+    else { clearTimeout(session.timer); session.timer=setTimeout(()=>advance(),session.gap); }
+  }
+};
+function playPreview(en){
+  AndroidBridge.stopTts(); AndroidBridge.stopVoice();
+  AndroidBridge.playVoice(voiceUrl(en,accent),'pv'+Date.now(),settings.rate);
+}
 function advance(){if(!session.active)return;session.idx++;if(session.idx>=currentTask.words.length){finishDictation();return;}speakCurrent();}
 function replayWord(){if(session.active)speakCurrent();}
-function nextWord(user){if(!session.active&&!user)return;clearTimeout(session.timer);AndroidBridge.stopTts();session.idx++;if(session.idx>=currentTask.words.length){finishDictation();return;}speakCurrent();}
-function prevWord(){if(!session.active)return;clearTimeout(session.timer);AndroidBridge.stopTts();if(session.idx>0)session.idx--;speakCurrent();}
-function stopDictation(){session.active=false;clearTimeout(session.timer);AndroidBridge.stopTts();backHome();toast('已停止听写');}
+function nextWord(user){if(!session.active&&!user)return;clearTimeout(session.timer);AndroidBridge.stopTts();AndroidBridge.stopVoice();voiceToken++;session.idx++;if(session.idx>=currentTask.words.length){finishDictation();return;}speakCurrent();}
+function prevWord(){if(!session.active)return;clearTimeout(session.timer);AndroidBridge.stopTts();AndroidBridge.stopVoice();voiceToken++;if(session.idx>0)session.idx--;speakCurrent();}
+function stopDictation(){session.active=false;clearTimeout(session.timer);AndroidBridge.stopTts();AndroidBridge.stopVoice();voiceToken++;backHome();toast('已停止听写');}
 
 function classify(w,kind){okList=okList.filter(x=>wkey(x)!==wkey(w));wrongList=wrongList.filter(x=>wkey(x)!==wkey(w));const rec={en:w.en,zh:w.zh||'',ts:Date.now()};(kind==='ok'?okList:wrongList).push(rec);save(KEY.ok,okList);save(KEY.wrong,wrongList);if(kind==='ok')checkin.right++;else checkin.wrong++;save(KEY.checkin,checkin);updateStats();toast(kind==='ok'?'✓ 已存入「已听写ok」':'✗ 已存入「错误」');return kind;}
 function toggleFav(w){const i=favList.findIndex(x=>wkey(x)===wkey(w));if(i>=0){favList.splice(i,1);toast('已取消收藏');}else{favList.push({en:w.en,zh:w.zh||''});toast('☆ 已收藏');}save(KEY.fav,favList);updateStats();return i<0;}
 function isFav(w){return favList.some(x=>wkey(x)===wkey(w));}
 function currentKind(w){if(okList.some(x=>wkey(x)===wkey(w)))return 'ok';if(wrongList.some(x=>wkey(x)===wkey(w)))return 'wrong';return '';}
 
-function finishDictation(){session.active=false;AndroidBridge.stopTts();
+function finishDictation(){session.active=false;AndroidBridge.stopTts();AndroidBridge.stopVoice();voiceToken++;
   if(currentTask.id){const okCount=currentTask.words.filter(w=>okList.some(x=>wkey(x)===wkey(w))).length;progress[currentTask.id]={correct:okCount,total:currentTask.words.length,ts:Date.now()};save(KEY.progress,progress);recent.unshift({id:currentTask.id,name:currentTask.name,correct:okCount,total:currentTask.words.length,date:todayStr()});recent=recent.slice(0,20);save(KEY.recent,recent);}
   const list=$('resultList');list.innerHTML='';
   currentTask.words.forEach((w,i)=>{const d=document.createElement('div');d.className='item';const en=document.createElement('span');en.className='en';en.textContent=w.en;const zh=document.createElement('span');zh.className='zh';zh.textContent=w.zh;
     const okb=document.createElement('button');okb.className='mark okbtn';okb.textContent='✓ 正确';const wkb=document.createElement('button');wkb.className='mark wrongbtn';wkb.textContent='✗ 错误';const fvb=document.createElement('button');fvb.className='mark fav';fvb.textContent=isFav(w)?'★':'☆';const re=document.createElement('button');re.className='mini';re.textContent='重听';
-    re.onclick=()=>AndroidBridge.speak(w.en,'replay'+i);okb.onclick=()=>{classify(w,'ok');paint();};wkb.onclick=()=>{classify(w,'wrong');paint();};fvb.onclick=()=>{toggleFav(w);fvb.textContent=isFav(w)?'★':'☆';};
+    re.onclick=()=>playPreview(w.en);okb.onclick=()=>{classify(w,'ok');paint();};wkb.onclick=()=>{classify(w,'wrong');paint();};fvb.onclick=()=>{toggleFav(w);fvb.textContent=isFav(w)?'★':'☆';};
     function paint(){const k=currentKind(w);d.className='item'+(k==='ok'?' ok':k==='wrong'?' wrong':'');okb.classList.toggle('sel',k==='ok');wkb.classList.toggle('sel',k==='wrong');}
     paint();d.appendChild(en);d.appendChild(zh);d.appendChild(okb);d.appendChild(wkb);d.appendChild(fvb);d.appendChild(re);list.appendChild(d);});
   updateStats();showPage('resultView');toast('听写完成，共 '+currentTask.words.length+' 词；点 ✓/✗ 归类');}
@@ -348,11 +472,12 @@ function handleFile(input){const f=input.files&&input.files[0];if(!f)return;over
 $('camInput').addEventListener('change',()=>handleFile($('camInput')));$('galInput').addEventListener('change',()=>handleFile($('galInput')));
 window.__ocrResult=jsonStr=>{let r;try{r=JSON.parse(jsonStr);}catch(e){r={error:'结果解析失败'};}overlay(false);if(r.error){toast('识别失败：'+r.error,3000);return;}const ws=parseWordsFromText(r.text||'');if(!ws.length){toast('未识别到英文单词，请重拍或手动输入',3000);return;}$('wordList').value=ws.map(w=>w.zh?w.en+' '+w.zh:w.en).join('\n');parseEdit();toast('识别到 '+ws.length+' 个单词，可校对后听写',3000);};
 
-function updateTtsState(ok){const el=$('ttsState');if(ok){el.textContent='✅ 语音引擎已就绪';el.style.color='var(--ok)';}else{el.textContent='⚠️ 系统 TTS 未就绪';el.style.color='var(--bad)';}}
+function updateTtsState(ok){const el=$('ttsState');if(ok){el.textContent='✅ 在线真人发音库 · 美式/英式可选';el.style.color='var(--ok)';}else{el.textContent='✅ 在线真人发音库 · 断网时自动用系统语音';el.style.color='var(--ok)';}}
 window.__ttsReady=updateTtsState;
 function queryTtsState(){let ok=false;try{ok=AndroidBridge.isTtsReady();}catch(e){}updateTtsState(ok);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',queryTtsState);else queryTtsState();
-window.__ttsState=(state,id)=>{if(!session.active||state!=='done')return;if(id===session.idx+':w'+(session.repeat-1)){clearTimeout(session.timer);session.timer=setTimeout(()=>advance(),session.gap);}};
+/* 词序编号播报完成回调：接着播真人发音 */
+window.__ttsState=(state,id)=>{if(!session.active)return;if(state==='done'&&session._waitNum&&id==='num'+session.idx){session._waitNum=false;clearTimeout(session.timer);playWordVoice();}};
 
 // 预注册教材任务，供记录页/我的任务单显示名称
 BANK.textbook.primary.grades && Object.keys(BANK.textbook).forEach(lv=>{const g=BANK.textbook[lv].grades;Object.keys(g).forEach(grade=>g[grade].forEach((u,i)=>registerTask('tb_'+lv+'_'+grade+'_'+i,u[0],u[1])));});

@@ -4,6 +4,9 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.media.AudioAttributes;
+import android.media.MediaPlayer;
+import android.os.Build;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
@@ -29,6 +32,7 @@ public class MainActivity extends Activity {
     private TextToSpeech tts;
     private TextRecognizer recognizer;
     private volatile boolean ttsReady = false;
+    private MediaPlayer voicePlayer;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -85,6 +89,15 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> webView.evaluateJavascript(script, null));
     }
 
+    private void stopVoiceInternal() {
+        if (voicePlayer != null) {
+            final MediaPlayer p = voicePlayer;
+            voicePlayer = null;
+            try { p.stop(); } catch (Exception ignored) { }
+            try { p.release(); } catch (Exception ignored) { }
+        }
+    }
+
     class Bridge {
 
         @JavascriptInterface
@@ -99,6 +112,52 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void stopTts() {
             if (ttsReady) tts.stop();
+        }
+
+        /** 播放在线真人发音（词典音库），播放完成/失败回调 JS */
+        @JavascriptInterface
+        public void playVoice(final String url, final String utteranceId, final float rate) {
+            final String safeId = utteranceId == null ? "" : utteranceId.replace("'", "");
+            runOnUiThread(() -> {
+                stopVoiceInternal();
+                try {
+                    final MediaPlayer mp = new MediaPlayer();
+                    mp.setAudioAttributes(new AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build());
+                    mp.setOnPreparedListener(p -> {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Math.abs(rate - 1f) > 0.01f) {
+                            try {
+                                float r = Math.max(0.5f, Math.min(1.5f, rate));
+                                p.setPlaybackParams(p.getPlaybackParams().setSpeed(r));
+                            } catch (Exception ignored) { }
+                        }
+                        p.start();
+                    });
+                    mp.setOnCompletionListener(p -> {
+                        js("window.__voiceState && __voiceState('done','" + safeId + "')");
+                        if (voicePlayer == p) voicePlayer = null;
+                        try { p.release(); } catch (Exception ignored) { }
+                    });
+                    mp.setOnErrorListener((p, what, extra) -> {
+                        js("window.__voiceState && __voiceState('error','" + safeId + "')");
+                        if (voicePlayer == p) voicePlayer = null;
+                        try { p.release(); } catch (Exception ignored) { }
+                        return true;
+                    });
+                    mp.setDataSource(url);
+                    mp.prepareAsync();
+                    voicePlayer = mp;
+                } catch (Exception e) {
+                    js("window.__voiceState && __voiceState('error','" + safeId + "')");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void stopVoice() {
+            runOnUiThread(MainActivity.this::stopVoiceInternal);
         }
 
         @JavascriptInterface
@@ -155,6 +214,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        stopVoiceInternal();
         if (tts != null) { tts.stop(); tts.shutdown(); }
         if (recognizer != null) recognizer.close();
         super.onDestroy();
