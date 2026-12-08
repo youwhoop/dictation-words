@@ -110,6 +110,14 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void vibrate(int ms) {
+            try {
+                android.os.Vibrator v = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
+                if (v != null) v.vibrate(Math.max(5, Math.min(ms, 60)));
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
         public void stopTts() {
             if (ttsReady) tts.stop();
         }

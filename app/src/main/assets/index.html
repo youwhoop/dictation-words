@@ -137,6 +137,63 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
 .opt label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
 .opt select,.opt input[type=range]{width:100%}
 .chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
+/* ===== iOS 风格设置列表 ===== */
+.setGroup{background:var(--card);border-radius:12px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.04)}
+.setRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.setRow:last-child{border-bottom:0}
+.setRow .lb{font-size:15px}
+.setRow .ds{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.45}
+.setRow .rv{font-size:14px;color:var(--muted);white-space:nowrap}
+.sw{width:47px;height:28px;border-radius:14px;background:#dcdad5;position:relative;flex:none;transition:background .18s}
+.sw::after{content:'';position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .18s;box-shadow:0 1px 3px rgba(0,0,0,.22)}
+.sw.on{background:#2f7de0}
+.sw.on::after{left:21px}
+/* ===== 任务广场（卡片式单词宫格） ===== */
+.pSearch{display:flex;align-items:center;gap:8px;background:#eceef1;border-radius:10px;padding:10px 12px;margin:2px 0 12px;font-size:14px;color:#9b9b9b}
+.pSearch input{border:0;background:none;outline:0;flex:1;font-size:14px;color:var(--ink);min-width:0}
+.task2{position:relative;border-radius:9px;padding:16px 12px 0;margin-bottom:12px;overflow:hidden;background:#f2ecd9;color:#3a3730;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.task2.b{background:#d9ecf8}
+.task2.g{background:#e2f0e2}
+.task2 .cnt{position:absolute;right:0;top:0;background:rgba(0,0,0,.22);color:#fff;font-size:12px;padding:1px 9px;border-bottom-left-radius:8px}
+.task2 .tag{display:inline-block;background:#e0574a;color:#fff;font-size:10px;border-radius:3px;padding:1px 5px;margin-right:5px;vertical-align:2px}
+.task2 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin:8px 0 12px}
+.task2 .grid2 span{font-size:15px;color:#33302a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid rgba(0,0,0,.07);padding:7px 2px}
+.task2 .pub{display:flex;align-items:center;gap:6px;font-size:11px;color:#6d675c;border-top:1px solid rgba(0,0,0,.07);padding:8px 0;margin:0 -12px;padding-left:12px;padding-right:12px;background:rgba(255,255,255,.35)}
+.task2 .pav{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;flex:none}
+.task2 .pub .tm{margin-left:auto}
+.task2 .stamp{position:absolute;right:12px;bottom:34px;width:52px;height:52px;border:2px solid rgba(200,60,50,.65);border-radius:50%;color:rgba(200,60,50,.8);font-size:11px;display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(-14deg);font-weight:700;line-height:1.1}
+/* ===== 排行榜 ===== */
+.rankRow{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--line)}
+.rankRow .no{width:26px;text-align:center;font-weight:700;color:var(--muted);font-size:16px;flex:none}
+.rankRow .no.m{font-size:20px}
+.rankRow .av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;flex:none}
+.rankRow .nm{flex:1;font-size:15px;font-weight:600;min-width:0}
+.rankRow .nm small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:3px}
+.rankRow .vv{font-size:17px;font-weight:700;color:#d9a227}
+.rankRow.me .nm{color:var(--blue)}
+/* ===== 空状态 ===== */
+.empty{text-align:center;padding:48px 20px;color:var(--muted)}
+.empty .il{font-size:56px;opacity:.9;line-height:1}
+.empty .t{margin-top:16px;font-size:14px}
+.empty .btn{width:160px;margin:22px auto 0}
+.mwHead{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);padding:4px 0 6px}
+.mwHead .a{margin-left:auto;display:flex;gap:16px}
+.mwHead .a span{color:var(--blue);font-size:13px;font-weight:600}
+/* ===== 开卷/提示 ===== */
+#dvWord{text-align:center;font-size:38px;font-weight:700;letter-spacing:.5px;color:var(--blue);margin:2px 0 2px;min-height:0}
+.handFont #dvWord,.handFont .walkWord,.handFont .item .en,.handFont .task2 .grid2 span{font-family:"Segoe Script","Bradley Hand","Comic Sans MS",cursive}
+/* ===== 深色模式 ===== */
+html[data-theme=dark]{--ink:#e9e7e2;--muted:#9c978e;--line:#332f2a;--card:#1e1d1b;--bg:#131211;--blue-l:#1b2a3e}
+html[data-theme=dark] body{background:var(--bg)}
+html[data-theme=dark] .tile,html[data-theme=dark] .tabbar,html[data-theme=dark] .picker,html[data-theme=dark] .main,html[data-theme=dark] .side,html[data-theme=dark] .tabs,html[data-theme=dark] .side .tabs,html[data-theme=dark] .maskCard,html[data-theme=dark] .accBtn,html[data-theme=dark] .palaceCard,html[data-theme=dark] textarea{background:var(--card);color:var(--ink)}
+html[data-theme=dark] .side>div.on{background:var(--card)}
+html[data-theme=dark] .pSearch{background:#26241f}
+html[data-theme=dark] .paper{background:repeating-linear-gradient(#1a1917,#1a1917 27px,#2b2824 27px,#2b2824 28px)}
+html[data-theme=dark] .task2{background:#2f2b21;color:#e6e2d8}
+html[data-theme=dark] .task2.b{background:#1d2b33}
+html[data-theme=dark] .task2.g{background:#202b20}
+html[data-theme=dark] .task2 .grid2 span{color:#e6e2d8;border-bottom-color:rgba(255,255,255,.08)}
+html[data-theme=dark] .task2 .pub{background:rgba(0,0,0,.18);color:#a9a49a}
 </style>
 </head>
 <body>
@@ -156,7 +213,7 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
       <div id="ttsState" style="font-size:12px;color:var(--muted);margin-top:6px">正在初始化语音引擎…</div>
     </div>
     <div class="grid4">
-      <div class="tile" onclick="showPage('viewPlaza')"><span class="ico">📋</span><span>任务广场</span></div>
+      <div class="tile" onclick="openPlaza()"><span class="ico">📋</span><span>任务广场</span></div>
       <div class="tile" onclick="showPage('viewOcrEdit')"><span class="ico">📷</span><span>拍照取词</span></div>
       <div class="tile" onclick="showPage('viewTextbook')"><span class="ico">📖</span><span>教材选词</span></div>
       <div class="tile" onclick="showPage('viewExam')"><span class="ico">🎓</span><span>英语考级</span></div>
@@ -164,7 +221,7 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
     </div>
     <div class="howto">如何完成听写？</div>
     <button class="pill" onclick="toast('推荐给好友功能')">推荐给好友</button>
-    <button class="pill" onclick="toast('听写排行榜功能')">听写排行榜</button>
+    <button class="pill" onclick="renderRank();showPage('viewRank')">听写排行榜</button>
     <input type="file" id="camInput" accept="image/*" capture="environment" class="hidden">
     <input type="file" id="galInput" accept="image/*" class="hidden">
     <img id="preview" alt="" style="display:none;max-width:100%;max-height:120px;border-radius:8px;margin-top:10px">
@@ -192,22 +249,25 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
     <div class="card"><div class="me-head"><div class="avatar">HO</div><div><div class="me-name">HO₂</div><span class="vip">单词听写 · 本地版</span></div></div></div>
     <div class="card">
       <div class="row" onclick="showPage('viewMyTasks')"><span>我的任务单</span><span class="val">›</span></div>
-      <div class="row" onclick="showPage('viewMyWords')"><span>我的词汇</span><span class="val">›</span></div>
+      <div class="row" onclick="openMyWords()"><span>我的词汇</span><span class="val" id="mWords">0 个 ›</span></div>
       <div class="row" onclick="toast('拍照清晰、单词分行即可准确识别')"><span>常见问题</span><span class="val">›</span></div>
       <div class="row" onclick="toast('绑定微信小程序功能')"><span>绑定微信小程序</span><span class="val">›</span></div>
     </div>
     <div class="card">
       <div class="row" onclick="showPage('viewSettings')"><span>听写设置</span><span class="val" id="mLang">英语 ›</span></div>
-      <div class="row" onclick="showPage('viewSettings')"><span>系统设置</span><span class="val" id="mUiLang">简体中文 ›</span></div>
+      <div class="row" onclick="showPage('viewSysSet')"><span>系统设置</span><span class="val" id="mUiLang">简体中文 ›</span></div>
       <div class="row" onclick="toast('更多设置功能')"><span>更多设置</span><span class="val">›</span></div>
     </div>
-    <div style="text-align:center;color:var(--muted);font-size:12px;padding:16px">单词听写 · AI听写，你的学习好帮手<br>Version 1.3</div>
+    <div style="text-align:center;color:var(--muted);font-size:12px;padding:16px">单词听写 · AI听写，你的学习好帮手<br>Version 1.6</div>
   </div>
 </div>
 
 <div id="viewPlaza" class="page hidden">
-  <div class="subbar"><span class="back" onclick="backHome()">‹</span><h1>任务广场</h1><span class="sp">任务</span></div>
-  <div class="wrap"><div id="plazaList"></div></div>
+  <div class="subbar"><span class="back" onclick="backHome()">‹</span><h1>任务广场</h1><span class="sp"></span></div>
+  <div class="wrap">
+    <div class="pSearch"><span>🔍</span><input id="plazaSearch" placeholder="请输入搜索关键词" oninput="renderPlaza()"></div>
+    <div id="plazaList"></div>
+  </div>
 </div>
 
 <div id="viewTextbook" class="page hidden">
@@ -233,27 +293,62 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
 <div id="viewMyWords" class="page hidden">
   <div class="subbar"><span class="back" onclick="showPage('tabMine')">‹</span><h1>我的词汇</h1><span class="sp"></span></div>
   <div class="wrap">
-    <div class="card"><h2>已听写ok（<span id="mwOk">0</span>）</h2><div id="mwOkList"></div></div>
-    <div class="card"><h2>错误（<span id="mwWrong">0</span>）</h2><div id="mwWrongList"></div></div>
-    <div class="card"><h2>收藏（<span id="mwFav">0</span>）</h2><div id="mwFavList"></div></div>
+    <div class="mwHead"><span>共 <b id="mwTotal">0</b> 个</span><span class="a"><span onclick="randomReview()">随机复习</span><span onclick="newTaskFromWords()">新建任务</span></span></div>
+    <div class="pSearch"><span>🔍</span><input id="mwSearch" placeholder="请输入搜索关键词" oninput="renderMyWords()"></div>
+    <div id="mwBody"></div>
   </div>
 </div>
 
 <div id="viewSettings" class="page hidden">
   <div class="subbar"><span class="back" onclick="showPage('tabMine')">‹</span><h1>听写设置</h1><span class="sp"></span></div>
-  <div class="wrap"><div class="card"><h2>听写设置</h2>
-    <div class="opts">
-      <div class="opt"><label>朗读次数</label><select id="optRepeat"><option>1</option><option selected>2</option><option>3</option></select></div>
-      <div class="opt"><label>书写间隔（秒）</label><select id="optGap"><option>3</option><option selected>5</option><option>8</option><option>10</option></select></div>
-      <div class="opt"><label>语速</label><input type="range" id="optRate" min="0.5" max="1.5" step="0.1" value="1"></div>
-      <div class="opt"><label>听写语言</label><select id="optLang"><option>英语</option></select></div>
+  <div class="wrap">
+    <div class="setGroup">
+      <div class="setRow" onclick="toast('当前版本仅支持英语听写')"><div><div class="lb">听写语言</div><div class="ds">支持中文和英文，系统会根据选择切换数据源</div></div><div class="rv" id="setLang">英语 ⌄</div></div>
     </div>
-    <p style="font-size:12px;color:var(--muted);margin:8px 0 0">发音为在线真人语音库；语速对真人发音同样生效，过度调节会失真</p>
-    <div class="chk"><input type="checkbox" id="optNumber" checked><span>先报词序编号</span></div>
-    <div class="chk"><input type="checkbox" id="optZh"><span>显示中文提示</span></div>
-    <div class="chk"><input type="checkbox" id="optUiZh" checked><span>界面语言：简体中文</span></div>
-    <button class="btn primary" style="margin-top:14px" onclick="saveSettings()">保存设置</button>
-  </div></div>
+    <div class="setGroup">
+      <div class="setRow"><div><div class="lb">自动播放</div><div class="ds">打开单词卡后自动播放音频，默认开启</div></div><div class="sw" id="swAuto" onclick="toggleSetting('autoPlay')"></div></div>
+      <div class="setRow"><div><div class="lb">朗读一次</div><div class="ds">默认关闭，开启后每题只朗读一次</div></div><div class="sw" id="swReadOnce" onclick="toggleSetting('readOnce')"></div></div>
+      <div class="setRow"><div><div class="lb">乱序听写</div><div class="ds">默认顺序听写，开启后乱序随机播放听写</div></div><div class="sw" id="swShuffle" onclick="toggleSetting('shuffle')"></div></div>
+      <div class="setRow"><div><div class="lb">开卷听写</div><div class="ds">默认关闭，开启后听写时会显示单词</div></div><div class="sw" id="swOpen" onclick="toggleSetting('openBook')"></div></div>
+      <div class="setRow"><div><div class="lb">显示提示</div><div class="ds">默认关闭，开启后听写过程会显示单词提示</div></div><div class="sw" id="swHint" onclick="toggleSetting('showHint')"></div></div>
+      <div class="setRow"><div><div class="lb">朗读中文听写</div><div class="ds">默认关闭，开启后朗读中文释义听写单词</div></div><div class="sw" id="swZhDict" onclick="toggleSetting('zhDict')"></div></div>
+      <div class="setRow"><div><div class="lb">美式发音</div><div class="ds">默认英文发音，开启后使用美式发音</div></div><div class="sw" id="swUS" onclick="toggleSetting('usAccent')"></div></div>
+      <div class="setRow"><div><div class="lb">键盘震动</div><div class="ds">开启后键盘听写按下会触发手机震动</div></div><div class="sw" id="swHaptic" onclick="toggleSetting('haptic')"></div></div>
+    </div>
+    <div class="card"><h2>听写节奏</h2>
+      <div class="opts">
+        <div class="opt"><label>朗读次数</label><select id="optRepeat"><option>1</option><option>2</option><option>3</option></select></div>
+        <div class="opt"><label>书写间隔（秒）</label><select id="optGap"><option>3</option><option>5</option><option>8</option><option>10</option></select></div>
+        <div class="opt" style="grid-column:1/-1"><label>语速</label><input type="range" id="optRate" min="0.5" max="1.5" step="0.1" value="1"></div>
+      </div>
+      <div class="chk"><input type="checkbox" id="optNumber" checked><span>先报词序编号</span></div>
+      <p style="font-size:12px;color:var(--muted);margin:6px 0 0">发音为在线真人语音库；语速对真人发音同样生效，过度调节会失真</p>
+      <button class="btn primary" style="margin-top:14px" onclick="saveSettings()">保存设置</button>
+    </div>
+  </div>
+</div>
+
+<div id="viewSysSet" class="page hidden">
+  <div class="subbar"><span class="back" onclick="showPage('tabMine')">‹</span><h1>系统设置</h1><span class="sp"></span></div>
+  <div class="wrap">
+    <div class="setGroup">
+      <div class="setRow" onclick="toast('当前仅支持简体中文')"><div><div class="lb">系统语言</div><div class="ds">APP界面显示语言</div></div><div class="rv">简体中文 ⌄</div></div>
+      <div class="setRow" onclick="cycleTheme()"><div><div class="lb">深色模式</div><div class="ds">APP界面深色模式</div></div><div class="rv" id="setTheme">跟随系统 ⌄</div></div>
+    </div>
+    <div class="setGroup">
+      <div class="setRow"><div><div class="lb">手写字体</div><div class="ds">开启后单词使用手写字体显示</div></div><div class="sw" id="swHand" onclick="toggleSetting('handFont')"></div></div>
+      <div class="setRow"><div><div class="lb">任务封面显示批改图</div><div class="ds">如任务已完成作答，则在列表中显示批改图</div></div><div class="sw" id="swMark" onclick="toggleSetting('showMark')"></div></div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:20px">单词听写 · Version 1.6</p>
+  </div>
+</div>
+
+<div id="viewRank" class="page hidden">
+  <div class="subbar"><span class="back" onclick="backHome()">‹</span><h1>24小时排行榜</h1><span class="sp"></span></div>
+  <div class="wrap">
+    <div style="text-align:center;font-size:11px;color:var(--muted);margin:0 0 6px" id="rankTime"></div>
+    <div id="rankList"></div>
+  </div>
 </div>
 
 <div id="viewOcrEdit" class="page hidden">
@@ -271,7 +366,7 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
 <div id="dictView" class="page hidden">
   <div class="subbar"><span class="back" onclick="stopDictation()">‹</span><h1>听写中</h1><span class="sp" id="dvProgress">1 / 10</span></div>
   <div class="wrap">
-    <div id="dvBig">🔊</div><div id="dvHint"></div><div class="paper"></div>
+    <div id="dvBig">🔊</div><div id="dvWord"></div><div id="dvHint"></div><div class="paper"></div>
     <div class="accRow">
       <button class="accBtn" id="acUS" onclick="switchAccent('us')">🇺🇸 美式发音</button>
       <button class="accBtn" id="acUK" onclick="switchAccent('uk')">🇬🇧 英式发音</button>
@@ -360,14 +455,15 @@ function load(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v==n
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast('本地存储不可用');}}
 let okList=load(KEY.ok,[]),wrongList=load(KEY.wrong,[]),favList=load(KEY.fav,[]);
 let progress=load(KEY.progress,{}),recent=load(KEY.recent,[]);
-let settings=load(KEY.settings,{repeat:2,gap:5,rate:1,number:true,zh:false,lang:'英语',uiLang:'简体中文'});
+const SDEF={repeat:2,gap:5,rate:1,number:true,zh:false,lang:'英语',uiLang:'简体中文',autoPlay:true,readOnce:false,shuffle:false,openBook:false,showHint:false,zhDict:false,usAccent:true,haptic:false,theme:'auto',handFont:false,showMark:false};
+let settings=Object.assign({},SDEF,load(KEY.settings,{}));
 let checkin=load(KEY.checkin,{last:'',streak:0,today:0,todayDate:'',right:0,wrong:0});
 const wkey=w=>(w.en||'').toLowerCase();
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function yesterdayStr(){const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function checkinCount(n){const t=todayStr();if(checkin.todayDate!==t){checkin.today=0;checkin.todayDate=t;}checkin.today+=n;if(checkin.last!==t){checkin.streak=(checkin.last===yesterdayStr())?checkin.streak+1:1;checkin.last=t;}save(KEY.checkin,checkin);}
 
-const PAGES=['tabHome','tabRecord','tabMine','viewPlaza','viewTextbook','viewExam','viewMyTasks','viewMyWords','viewSettings','viewOcrEdit','viewPalace','palaceWalk','dictView','resultView'];
+const PAGES=['tabHome','tabRecord','tabMine','viewPlaza','viewTextbook','viewExam','viewMyTasks','viewMyWords','viewSettings','viewSysSet','viewRank','viewOcrEdit','viewPalace','palaceWalk','dictView','resultView'];
 const TABS=['tabHome','tabRecord','tabMine'];
 function showPage(id){PAGES.forEach(p=>$(p).classList.toggle('hidden',p!==id));$('tabbar').classList.toggle('hidden',!TABS.includes(id));if(TABS.includes(id))document.querySelectorAll('#tabbar div').forEach(d=>d.classList.toggle('on',d.dataset.tab===id));
   if(id==='tabRecord')renderRecords();if(id==='tabMine')renderMine();if(id==='viewMyTasks')renderMyTasks();if(id==='viewMyWords')renderMyWords();if(id==='viewPlaza')renderPlaza();if(id==='viewSettings')renderSettings();}
@@ -529,21 +625,149 @@ function walkFinish(){
 }
 
 
-function updateStats(){$('hStreak').textContent=checkin.streak||0;$('hToday').textContent=checkin.today||0;const tot=(checkin.right||0)+(checkin.wrong||0);$('hAcc').textContent=tot?Math.round(checkin.right/tot*100)+'%':'--';$('rCorrect').textContent=okList.length;$('rWrong').textContent=wrongList.length;$('rFav').textContent=favList.length;}
+
+/* ===== 设置项 ===== */
+function vib(ms){try{if(AndroidBridge&&AndroidBridge.vibrate)AndroidBridge.vibrate(ms||12);else if(navigator.vibrate)navigator.vibrate(ms||12);}catch(e){}}
+function applySettings(){
+  const dark=settings.theme==='dark'||(settings.theme==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme',dark?'dark':'light');
+  document.body.classList.toggle('handFont',!!settings.handFont);
+}
+function syncSwitches(){
+  const map={autoPlay:'swAuto',readOnce:'swReadOnce',shuffle:'swShuffle',openBook:'swOpen',showHint:'swHint',zhDict:'swZhDict',usAccent:'swUS',haptic:'swHaptic',handFont:'swHand',showMark:'swMark'};
+  Object.keys(map).forEach(k=>{const el=$(map[k]);if(el)el.classList.toggle('on',!!settings[k]);});
+  const th=$('setTheme');if(th)th.textContent=(settings.theme==='dark'?'深色':settings.theme==='light'?'浅色':'跟随系统')+' ⌄';
+  const mw=$('mWords');if(mw)mw.textContent=(okList.length+wrongList.length+favList.length)+' 个 ›';
+}
+function toggleSetting(k){
+  settings[k]=!settings[k];
+  if(k==='usAccent'){accent=settings.usAccent?'us':'uk';save(KEY.accent,accent);}
+  save(KEY.settings,settings);
+  syncSwitches();applySettings();renderPlaza();
+  if(settings.haptic)vib(12);
+}
+function cycleTheme(){
+  const order=['auto','light','dark'];
+  settings.theme=order[(order.indexOf(settings.theme)+1)%3];
+  save(KEY.settings,settings);syncSwitches();applySettings();
+  toast(settings.theme==='dark'?'已切换深色模式':settings.theme==='light'?'已切换浅色模式':'已跟随系统外观',1500);
+}
+
+/* ===== 我的词汇 ===== */
+function dedupWords(list){const seen=new Set(),out=[];list.forEach(w=>{const k=(w.en||'').toLowerCase();if(!k||seen.has(k))return;seen.add(k);out.push(w);});return out;}
+function emptyBlock(t,sub){return '<div class="empty"><div class="il">🗒️</div><div class="t">'+t+'</div>'+(sub?'<div style="font-size:12px;margin-top:6px">'+sub+'</div>':'')+'<button class="btn primary" onclick="refreshMyWords()">刷新</button></div>';}
+function openMyWords(){const s=$('mwSearch');if(s)s.value='';renderMyWords();showPage('viewMyWords');}
+function refreshMyWords(){renderMyWords();toast('已刷新');}
+function renderMyWords(){
+  const box=$('mwBody');if(!box)return;
+  const kw=(($('mwSearch')&&$('mwSearch').value)||'').toLowerCase().trim();
+  const total=okList.length+wrongList.length+favList.length;
+  if($('mwTotal'))$('mwTotal').textContent=total;
+  if(!total){box.innerHTML=emptyBlock('还没有词汇记录','先去做一次听写，标记对错后会自动归档');return;}
+  const groups=[['已听写ok',okList],['错误',wrongList],['收藏',favList]];
+  let html='';
+  groups.forEach(g=>{
+    const list=g[1].filter(w=>!kw||w.en.toLowerCase().includes(kw)||(w.zh||'').toLowerCase().includes(kw));
+    if(!list.length)return;
+    html+='<div class="card"><h2>'+g[0]+'（'+list.length+'）</h2>'+list.map(w=>'<div class="item"><span class="en">'+w.en+'</span><span class="zh">'+(w.zh||'')+'</span><button class="mini" onclick="playPreview(\''+String(w.en).replace(/'/g,"\\'")+'\')">重听</button></div>').join('')+'</div>';
+  });
+  box.innerHTML=html||emptyBlock('抱歉，没有找到数据','换个关键词试试');
+}
+function randomReview(){
+  const pool=dedupWords(okList.concat(wrongList,favList));
+  let src=pool.length?pool:ALLWORDS.slice(0,20);
+  const arr=src.slice();
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=arr[i];arr[i]=arr[j];arr[j]=t;}
+  const pick=arr.slice(0,Math.min(10,arr.length));
+  currentTask={id:'rand_'+Date.now(),name:'随机复习',words:pick};
+  toast(pool.length?'从我的词汇随机抽 '+pick.length+' 个':'暂无词汇记录，先用示例词',1600);
+  startWithWords(pick);
+}
+function newTaskFromWords(){
+  const pool=dedupWords(okList.concat(wrongList,favList));
+  if(!pool.length){toast('还没有词汇，先去听写或拍照取词');return;}
+  currentTask={id:'mt_'+Date.now(),name:'我的词汇任务 '+todayStr(),words:pool};
+  toast('已新建任务：'+pool.length+' 个词',1600);
+  startWithWords(pool);
+}
+
+/* ===== 排行榜 ===== */
+const RANK_BASE=[
+ ['zsz',889,'#d9694f',''],
+ ['神秘人',169,'#8fa3b8',''],
+ ['阿以',156,'#c9a227',''],
+ ['神秘人',139,'#8fa3b8',''],
+ ['神秘人',126,'#8fa3b8','1个公开任务'],
+ ['神秘人',108,'#8fa3b8',''],
+ ['刘毅',108,'#7a5c3e','13个公开任务'],
+ ['嘉允',106,'#6f8f6a',''],
+ ['神秘人',96,'#8fa3b8',''],
+ ['认清野核差距',93,'#8a6f9e','7个公开任务']
+];
+function pad2(n){return (n<10?'0':'')+n;}
+function renderRank(){
+  const d=new Date();
+  if($('rankTime'))$('rankTime').textContent='截止至 '+d.getFullYear()+'/'+pad2(d.getMonth()+1)+'/'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds());
+  const rows=RANK_BASE.map(r=>({n:r[0],v:r[1],c:r[2],s:r[3]}));
+  rows.push({n:'我（本地）',v:checkin.today||0,c:'#2f7de0',s:'今日学习 '+((checkin.today||0))+' 个',me:true});
+  rows.sort((a,b)=>b.v-a.v);
+  $('rankList').innerHTML=rows.map((r,i)=>{
+    const no=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1);
+    return '<div class="rankRow'+(r.me?' me':'')+'"><div class="no'+(i<3?' m':'')+'">'+no+'</div><div class="av" style="background:'+r.c+'">'+r.n.slice(0,1)+'</div><div class="nm">'+r.n+(r.s?'<small>'+r.s+'</small>':'')+'</div><div class="vv">'+r.v+'个</div></div>';
+  }).join('');
+}
+
+/* 扩展任务广场任务 */
+(function(){
+  const extra=[
+    {id:'x1',name:'人教版英语新课标九年级上册Unit8（第一次）',desc:'',cls:'c1',words:ALLWORDS.slice(120,130)},
+    {id:'x2',name:'Power Up 2 第5单元 语法1',desc:'',cls:'c2',words:ALLWORDS.slice(60,66)},
+    {id:'x3',name:'高考核心词汇 高频动词',desc:'',cls:'c3',words:ALLWORDS.slice(300,325)}
+  ];
+  extra.forEach(t=>{if(!PLAZA.some(x=>x.id===t.id))PLAZA.push(t);registerTask(t.id,t.name,t.words);});
+})();
+
+function updateStats(){$('hStreak').textContent=checkin.streak||0;if($('mWords'))$('mWords').textContent=(okList.length+wrongList.length+favList.length)+' 个 ›';$('hToday').textContent=checkin.today||0;const tot=(checkin.right||0)+(checkin.wrong||0);$('hAcc').textContent=tot?Math.round(checkin.right/tot*100)+'%':'--';$('rCorrect').textContent=okList.length;$('rWrong').textContent=wrongList.length;$('rFav').textContent=favList.length;}
 
 function parseWordsFromText(text){const out=[],seen=new Set();text.split(/\r?\n/).forEach(line=>{const arr=line.match(/[A-Za-z][A-Za-z'\u2019-]*/g);if(!arr)return;const en=arr[0].replace(/\u2019/g,"'"),key=en.toLowerCase();if(seen.has(key))return;seen.add(key);const zh=(line.match(/[\u4e00-\u9fa5]+/g)||[]).join(' ');out.push({en,zh});});return out;}
 function parseEdit(){const out=parseWordsFromText($('wordList').value);$('wordCount').textContent='已载入 '+out.length+' 个单词';return out;}
 
-function taskCard(t){const p=progress[t.id]||{correct:0,total:t.words.length};const total=p.total||t.words.length,correct=p.correct||0;return '<div class="task-card '+t.cls+'" onclick="openTask(\''+t.id+'\')"><div class="badge">'+correct+' / '+total+'</div><h3>'+t.name+'</h3><p>'+t.desc+'</p><div class="foot"><span>'+(t.badge||'点击开始听写')+'</span><span>▶ 听写</span></div></div>';}
-function renderPlaza(){$('plazaList').innerHTML=PLAZA.map(taskCard).join('');}
+const PLAZA_META={
+ p1:{pub:'梧桐wind-枫',av:'梧',c:'#7aa36f',tm:'昨天 22:06',mode:'闭卷',pubN:1},
+ p2:{pub:'Parker老师',av:'P',c:'#c69a63',tm:'昨天 23:19',mode:'开卷',pubN:3},
+ p3:{pub:'微信用户',av:'微',c:'#8fa3b8',tm:'昨天 22:11',mode:'开卷',pubN:1},
+ p4:{pub:'Luna',av:'L',c:'#b07ab0',tm:'昨天 20:40',mode:'闭卷',pubN:2},
+ x1:{pub:'刘毅',av:'刘',c:'#7a5c3e',tm:'昨天 21:02',mode:'闭卷',pubN:13},
+ x2:{pub:'Parker老师',av:'P',c:'#c69a63',tm:'昨天 19:30',mode:'开卷',pubN:3},
+ x3:{pub:'认清野核差距',av:'认',c:'#8a6f9e',tm:'昨天 18:12',mode:'闭卷',pubN:7}
+};
+function taskCard(t){
+  const m=PLAZA_META[t.id]||{pub:'单词听写',av:'听',c:'#8fa3b8',tm:'今天',mode:'闭卷',pubN:1};
+  const ws=t.words.slice(0,6);
+  const tint=t.cls==='c2'?'g':t.cls==='c3'?'b':'';
+  const stamp=(settings.showMark&&progress[t.id])?'<div class="stamp">已批改</div>':'';
+  return '<div class="task2 '+tint+'" onclick="openTask(\''+t.id+'\')">'
+    +'<div class="cnt">'+t.words.length+'</div>'
+    +'<div><span class="tag">'+m.mode+'</span><span style="font-size:11px;color:#8d8778">'+(progress[t.id]?'已完成 '+(progress[t.id].correct||0)+'/'+t.words.length:'未开始')+'</span></div>'
+    +'<div class="grid2">'+ws.map(w=>'<span>'+w.en+'</span>').join('')+'</div>'
+    +'<div class="pub"><span class="pav" style="background:'+m.c+'">'+m.av+'</span><span>'+m.pub+'</span><span class="tm">'+m.tm+'</span><span style="margin-left:8px">任务 '+m.pubN+'</span></div>'
+    +stamp+'</div>';
+}
+function renderPlaza(){
+  const box=$('plazaList'); if(!box)return;
+  const kw=(($('plazaSearch')&&$('plazaSearch').value)||'').toLowerCase().trim();
+  const list=PLAZA.filter(t=>!kw||t.name.toLowerCase().includes(kw)||t.words.some(w=>w.en.toLowerCase().includes(kw)));
+  box.innerHTML=list.length?list.map(taskCard).join(''):'<div class="empty"><div class="il">🗂️</div><div class="t">没有找到相关任务</div></div>';
+}
+function openPlaza(){const s=$('plazaSearch');if(s)s.value='';renderPlaza();showPage('viewPlaza');}
 
 let tbLevel='primary',tbGrade='';
 function setTextbookLevel(lv){tbLevel=lv;tbGrade='';document.querySelectorAll('.side .tabs button[data-lv]').forEach(b=>b.classList.toggle('on',b.dataset.lv===lv));renderTextbook();}
 function renderTextbook(){const bank=BANK.textbook[tbLevel],grades=Object.keys(bank.grades);if(!tbGrade)tbGrade=grades[0];$('tbGrades').innerHTML=grades.map(g=>'<div class="'+(g===tbGrade?'on':'')+'" onclick="pickGrade(\''+g+'\')">'+g+'</div>').join('');$('tbHint').textContent='教材版本：'+bank.label;
   $('tbUnits').innerHTML=bank.grades[tbGrade].map((u,i)=>{const id='tb_'+tbLevel+'_'+tbGrade+'_'+i;const ws=u[1];return '<div class="unit" onclick="runById(\''+id+'\')"><h4>'+u[0]+'</h4><p>'+(progress[id]?progress[id].correct+'/'+ws.length:'0/'+ws.length)+' · '+ws.length+' 词</p></div>';}).join('');}
 function pickGrade(g){tbGrade=g;renderTextbook();}
-window._lookup={};
-function registerTask(id,name,words){window._lookup[id]={name:name,words:words};}
+window._lookup=window._lookup||{};
+function registerTask(id,name,words){window._lookup=window._lookup||{};window._lookup[id]={name:name,words:words};}
 
 let exKey='cet4',exLetter='';
 function setExam(k){exKey=k;exLetter='';document.querySelectorAll('.side .tabs button[data-ex]').forEach(b=>b.classList.toggle('on',b.dataset.ex===k));renderExam();}
@@ -555,7 +779,7 @@ let currentTask={id:'',name:'',words:[]};
 function openTask(id){const t=PLAZA.find(x=>x.id===id);if(t)runTask(id,t.name,t.words);}
 function runById(id){const t=window._lookup[id];if(t)runTask(id,t.name,t.words);else toast('词表未加载');}
 function runTask(id,name,words){registerTask(id,name,words);currentTask={id:id,name:name,words:words};startWithWords(words);}
-function startQuickDictation(){const txt=$('quickInput').value.trim();if(!txt){toast('请输入要听写的单词');return;}const ws=parseWordsFromText(txt.replace(/[,，]/g,'\n'));if(!ws.length){toast('未识别到英文单词');return;}currentTask={id:'quick_'+Date.now(),name:'快速听写',words:ws};startWithWords(ws);}
+function startQuickDictation(){const txt=$('quickInput').value.trim();if(!txt){toast('请输入要听写的单词');return;}const ws=parseWordsFromText(txt.replace(/[,，\s]+/g,'\n'));if(!ws.length){toast('未识别到英文单词');return;}currentTask={id:'quick_'+Date.now(),name:'快速听写',words:ws};startWithWords(ws);}
 function startDictationFromEdit(){const ws=parseEdit();if(!ws.length){toast('词表为空');return;}currentTask={id:currentTask.id||('ocr_'+Date.now()),name:currentTask.name||'拍照取词',words:ws};startWithWords(ws);}
 
 let session={active:false,idx:0,timer:null,repeat:2,gap:5000,number:true,zh:false};
@@ -579,7 +803,13 @@ function chooseAccent(a){
 }
 function beginSession(ws){
   if(!ws.length){toast('没有可听写的单词');return;}
-  session={active:true,idx:0,timer:null,repeat:settings.repeat,gap:settings.gap*1000,number:settings.number,zh:settings.zh};
+  if(settings.shuffle){
+    const a=ws.slice();
+    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}
+    ws=a;currentTask={id:currentTask.id,name:currentTask.name,words:a};
+  }
+  const rep=settings.readOnce?1:settings.repeat;
+  session={active:true,idx:0,timer:null,repeat:rep,gap:settings.gap*1000,number:settings.number,zh:settings.zh,open:settings.openBook,hint:settings.showHint,zhDict:settings.zhDict};
   voiceToken++;
   AndroidBridge.setSpeechRate(settings.rate);
   checkinCount(ws.length);
@@ -603,16 +833,28 @@ function switchAccent(a){
     toast(a==='uk'?'已切换为英式发音':'已切换为美式发音',1500);
   }
 }
-function speakCurrent(){
+function speakCurrent(force){
   const w=currentTask.words[session.idx];
+  if(!w)return;
   $('dvProgress').textContent=(session.idx+1)+' / '+currentTask.words.length;
-  $('dvHint').textContent=session.zh&&w.zh?w.zh:'';
+  $('dvWord').textContent=session.open?w.en:'';
+  let hint=session.zh&&w.zh?w.zh:'';
+  if(session.hint&&w.en){const mask=w.en[0]+' '+Array(Math.max(0,w.en.length-1)).fill('_').join(' ');hint=(hint?hint+' · ':'')+mask;}
+  $('dvHint').textContent=hint||(settings.autoPlay?'':'点击「重读」开始');
   $('dvBig').textContent='🔊';
   clearTimeout(session.timer);
   AndroidBridge.stopTts(); AndroidBridge.stopVoice();
   voiceToken++;
   session._warned=false;
   updateAccentUI();
+  if(!settings.autoPlay && !force)return;
+  /* 朗读中文听写：只读中文释义，留时间写英文 */
+  if(session.zhDict && w.zh && AndroidBridge.isTtsReady()){
+    const tok=voiceToken;
+    session.timer=setTimeout(()=>{ if(tok===voiceToken&&session.active) advance(); }, Math.min(12000,w.zh.length*300+2600));
+    AndroidBridge.speak(w.zh,'zh'+session.idx);
+    return;
+  }
   /* 先播词序编号（系统 TTS，可选），播完再接真人发音；1.8s 未回调则直接播单词 */
   if(session.number && AndroidBridge.isTtsReady()){
     session._waitNum=true;
@@ -657,9 +899,9 @@ function playPreview(en){
   AndroidBridge.playVoice(voiceUrl(en,accent),'pv'+Date.now(),settings.rate);
 }
 function advance(){if(!session.active)return;session.idx++;if(session.idx>=currentTask.words.length){finishDictation();return;}speakCurrent();}
-function replayWord(){if(session.active)speakCurrent();}
-function nextWord(user){if(!session.active&&!user)return;clearTimeout(session.timer);AndroidBridge.stopTts();AndroidBridge.stopVoice();voiceToken++;session.idx++;if(session.idx>=currentTask.words.length){finishDictation();return;}speakCurrent();}
-function prevWord(){if(!session.active)return;clearTimeout(session.timer);AndroidBridge.stopTts();AndroidBridge.stopVoice();voiceToken++;if(session.idx>0)session.idx--;speakCurrent();}
+function replayWord(){if(session.active){if(settings.haptic)vib(12);speakCurrent(true);}}
+function nextWord(user){if(!session.active&&!user)return;if(settings.haptic)vib(10);clearTimeout(session.timer);AndroidBridge.stopTts();AndroidBridge.stopVoice();voiceToken++;session.idx++;if(session.idx>=currentTask.words.length){finishDictation();return;}speakCurrent();}
+function prevWord(){if(!session.active)return;if(settings.haptic)vib(10);clearTimeout(session.timer);AndroidBridge.stopTts();AndroidBridge.stopVoice();voiceToken++;if(session.idx>0)session.idx--;speakCurrent();}
 function stopDictation(){session.active=false;clearTimeout(session.timer);AndroidBridge.stopTts();AndroidBridge.stopVoice();voiceToken++;backHome();toast('已停止听写');}
 
 function classify(w,kind){okList=okList.filter(x=>wkey(x)!==wkey(w));wrongList=wrongList.filter(x=>wkey(x)!==wkey(w));const rec={en:w.en,zh:w.zh||'',ts:Date.now()};(kind==='ok'?okList:wrongList).push(rec);save(KEY.ok,okList);save(KEY.wrong,wrongList);if(kind==='ok')checkin.right++;else checkin.wrong++;save(KEY.checkin,checkin);updateStats();toast(kind==='ok'?'✓ 已存入「已听写ok」':'✗ 已存入「错误」');return kind;}
@@ -682,11 +924,19 @@ function renderRecords(){const kw=($('recordSearch').value||'').toLowerCase();co
   const filtered=tasks.filter(t=>!kw||t.name.toLowerCase().includes(kw)||t.words.some(w=>w.en.toLowerCase().includes(kw)));
   $('recordTasks').innerHTML=filtered.length?filtered.map(t=>{const p=progress[t.id]||{correct:0,total:t.words.length};return '<div class="item"><span class="en">'+t.name+'</span><span class="zh">'+(p.correct||0)+'/'+(p.total||0)+'</span></div>';}).join(''):'<div style="color:var(--muted);font-size:13px">无匹配任务</div>';
   $('recordRecent').innerHTML=recent.length?recent.map(r=>'<div class="item"><span class="en">'+r.name+'</span><span class="zh">'+r.correct+'/'+r.total+' · '+r.date+'</span></div>').join(''):'<div style="color:var(--muted);font-size:13px">暂无听写记录</div>';}
-function renderMine(){$('mUiLang').textContent=(settings.uiLang||'简体中文')+' ›';$('mLang').textContent=(settings.lang||'英语')+' ›';}
+function renderMine(){syncSwitches();$('mLang').textContent=(settings.lang||'英语')+' ›';}
 function renderMyTasks(){const ids=Object.keys(progress);$('myTaskList').innerHTML=ids.length?ids.map(id=>{const p=progress[id],l=window._lookup[id];return '<div class="item"><span class="en">'+(l?l.name:id)+'</span><span class="zh">'+p.correct+'/'+p.total+'</span></div>';}).join(''):'<div style="color:var(--muted);font-size:13px">暂无任务单</div>';}
-function renderMyWords(){$('mwOk').textContent=okList.length;$('mwWrong').textContent=wrongList.length;$('mwFav').textContent=favList.length;const rows=arr=>arr.length?arr.map(w=>'<div class="item"><span class="en">'+w.en+'</span><span class="zh">'+(w.zh||'')+'</span></div>').join(''):'<div style="color:var(--muted);font-size:13px">（无）</div>';$('mwOkList').innerHTML=rows(okList);$('mwWrongList').innerHTML=rows(wrongList);$('mwFavList').innerHTML=rows(favList);}
-function renderSettings(){$('optRepeat').value=settings.repeat;$('optGap').value=settings.gap;$('optRate').value=settings.rate;$('optNumber').checked=settings.number;$('optZh').checked=settings.zh;$('optLang').value=settings.lang||'英语';$('optUiZh').checked=(settings.uiLang||'简体中文')==='简体中文';}
-function saveSettings(){settings={repeat:+$('optRepeat').value,gap:+$('optGap').value,rate:+$('optRate').value,number:$('optNumber').checked,zh:$('optZh').checked,lang:$('optLang').value,uiLang:$('optUiZh').checked?'简体中文':'English'};save(KEY.settings,settings);AndroidBridge.setSpeechRate(settings.rate);toast('设置已保存');backHome();}
+
+function renderSettings(){
+  $('optRepeat').value=settings.repeat;$('optGap').value=settings.gap;$('optRate').value=settings.rate;$('optNumber').checked=!!settings.number;
+  const sl=$('setLang');if(sl)sl.textContent=(settings.lang||'英语')+' ⌄';
+  syncSwitches();
+}
+function saveSettings(){
+  settings.repeat=+$('optRepeat').value;settings.gap=+$('optGap').value;settings.rate=+$('optRate').value;settings.number=$('optNumber').checked;
+  save(KEY.settings,settings);applySettings();AndroidBridge.setSpeechRate(settings.rate);
+  toast('设置已保存');backHome();
+}
 
 function handleFile(input){const f=input.files&&input.files[0];if(!f)return;overlay(true,'正在识别手写单词…');const img=new Image();img.onload=()=>{const scale=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);$('preview').src=c.toDataURL('image/jpeg',0.85);$('preview').style.display='block';AndroidBridge.recognize(c.toDataURL('image/jpeg',0.9));URL.revokeObjectURL(img.src);input.value='';};img.onerror=()=>{overlay(false);toast('图片读取失败');};img.src=URL.createObjectURL(f);}
 $('camInput').addEventListener('change',()=>handleFile($('camInput')));$('galInput').addEventListener('change',()=>handleFile($('galInput')));
@@ -697,13 +947,14 @@ window.__ttsReady=updateTtsState;
 function queryTtsState(){let ok=false;try{ok=AndroidBridge.isTtsReady();}catch(e){}updateTtsState(ok);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',queryTtsState);else queryTtsState();
 /* 词序编号播报完成回调：接着播真人发音 */
-window.__ttsState=(state,id)=>{if(!session.active)return;if(state==='done'&&session._waitNum&&id==='num'+session.idx){session._waitNum=false;clearTimeout(session.timer);playWordVoice();}};
+window.__ttsState=(state,id)=>{if(!session.active)return;if(state!=='done')return;if(id==='zh'+session.idx&&session.zhDict){clearTimeout(session.timer);session.timer=setTimeout(()=>{if(session.active)advance();},Math.max(2500,session.gap));return;}if(session._waitNum&&id==='num'+session.idx){session._waitNum=false;clearTimeout(session.timer);playWordVoice();}};
 
 // 预注册教材任务，供记录页/我的任务单显示名称
 BANK.textbook.primary.grades && Object.keys(BANK.textbook).forEach(lv=>{const g=BANK.textbook[lv].grades;Object.keys(g).forEach(grade=>g[grade].forEach((u,i)=>registerTask('tb_'+lv+'_'+grade+'_'+i,u[0],u[1])));});
 BANK.exam.cet4.groups.forEach(g=>registerTask('ex_cet4_'+g[0].replace(/[^A-Za-z0-9]/g,''),g[0],g[1]));
 
-updateStats();renderPlaza();renderTextbook();renderExam();showPage('tabHome');
+applySettings();syncSwitches();renderSettings();updateStats();renderPlaza();renderTextbook();renderExam();showPage('tabHome');
+if(window.matchMedia){try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applySettings);}catch(e){}}
 
 </script>
 </body>
