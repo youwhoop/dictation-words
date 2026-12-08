@@ -69,4 +69,47 @@ app/src/main/
 ├── java/com/dictation/words/MainActivity.java   # WebView + ML Kit OCR + MediaPlayer 真人音 + TTS 兜底
 ├── assets/index.html                            # 应用界面、听写逻辑、记忆宫殿、设置与排行榜
 └── res/                                         # 图标与应用名
+tools/                                           # 配套工具链（不参与 APK 构建）
+├── rust/dictation-core/                         # Rust 核心算法 CLI
+├── go/dictation-ops/                            # Go 运维 CLI
+├── shared/                                      # 共享词库、基准脚本、验证报告
+├── build.sh / verify.py                         # 一键编译 / 三方一致性验证
+└── gen_icon.py                                  # 图标生成
 ```
+
+## 配套工具链（Rust + Go，不改动 APK）
+
+实测评估：APK 体积 85% 来自 ML Kit OCR 模型与原生库，与语言无关；业务逻辑仅耗时 0.003～0.8 ms；
+现有 clean 全量构建 10 秒。用 Rust/Go 重写原生层会让 APK 变大 25%～114%、构建退化到分钟级，
+因此**不重写 APK**，改为提供配套工具链，算法逐行对齐 App 内实现。
+
+```bash
+./tools/build.sh          # 编译 Rust + Go 两个二进制
+python3 tools/verify.py   # 三方一致性验证，输出 tools/shared/verify_report.txt
+```
+
+**Rust · `tools/dictation-core`**（零第三方依赖，release 351 KB，编译 3.4 秒）
+
+| 命令 | 说明 |
+|---|---|
+| `dictation-core parse <file> --json` | 词表解析，对齐 `index.html` 的 `parseWordsFromText`（正则取词、弯引号归一、小写去重、中文释义） |
+| `dictation-core sort <file> --order row\|col --json` | OCR 行重排，对齐 `MainActivity.sortOcrText`（行容差 16px / 列容差 24px） |
+| `dictation-core check <file> --bank words.tsv` | 词表体检：重复词、缺释义、无英文行、词库命中率 |
+| `dictation-core bank <words.tsv>` | 内置词库统计（970 词） |
+| `dictation-core url <word> us\|uk` | 真人音地址，对齐 `voiceUrl` |
+
+同时导出 `dc_parse_words_json` / `dc_voice_url` C ABI，若日后要「只下沉 Rust」成 `.so` 可直接复用，无需重写算法。
+
+**Go · `tools/dictation-ops`**（仅标准库，静态二进制）
+
+| 命令 | 说明 |
+|---|---|
+| `dictation-ops url <word> us\|uk` | 输出有道真人音地址（`type=1` 英式 / `type=2` 美式） |
+| `dictation-ops prefetch <words.json> --accent both` | **默认仅演算不下载**；加 `--fetch` 才并发预取并生成 `manifest.json` |
+| `dictation-ops check <apk> --json` | 发布体检：签名 SHA-256 与历史证书一致性、包名/版本、权限、assets 完整性、明文 Token/口令扫描、git 忽略项；有失败项退出码为 1 |
+
+`prefetch` 产物只用于弱网预热与排查，**不打进 APK**；App 内发音始终实时请求在线真人音，保持「音频实时转」。
+
+`tools/shared/words.json` 由 `index.html` 的 `ALLWORDS` 导出，`js_baseline.js` 内的函数体逐字复制自
+`index.html` 与 `MainActivity.java` 的排序规则，作为三方一致性验证的真值。当前验证 **7/7 通过**，
+发布体检 **7 项全 PASS**。
